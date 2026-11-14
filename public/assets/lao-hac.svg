@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="250" viewBox="0 0 180 250" role="img" aria-labelledby="title">
+  <title id="title">Lão Hạc — Nam Cao</title>
+  <defs><linearGradient id="paper" x2="1" y2="1"><stop stop-color="#efe2c4"/><stop offset="1" stop-color="#d5bd8b"/></linearGradient></defs>
+  <rect width="180" height="250" rx="5" fill="url(#paper)"/>
+  <path d="M0 118q41-23 87-5 49-19 93-2v139H0" fill="#cfb987"/>
+  <path d="M112 164h52v47h-52z" fill="#a49265"/><path d="m103 165 34-25 36 25" fill="#8c7a52"/><path d="M120 178h11v16h-11m13 17v-31h12v31m8-33h7v14h-7" fill="#645f46"/>
+  <text x="90" y="49" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-weight="700" font-size="35" fill="#6c4724">Lão Hạc</text>
+  <text x="90" y="73" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" letter-spacing="3" fill="#806642">NAM CAO</text>
+  <path d="M8 250q-4-57 29-66l33 3 42 63" fill="#83744d"/>
+  <path d="m54 177 6 27 19 8 5-21" fill="#bc9d66"/>
+  <path d="M48 117q37-21 43 18l3 14 12 11-13 6-2 23-15 10-22-20-9-32" fill="#c6aa77" stroke="#89754e" stroke-width="1.5"/>
+  <path d="M24 136q5-35 28-40 27-10 39 18-24-1-53 37l-15-4" fill="#9a8d61" stroke="#6e6648" stroke-width="2"/>
+  <path d="M30 135q25-26 48-30m-47 21 33-25m-20 48q12-26 32-36m-41 41 15 13" fill="none" stroke="#c3b284" stroke-width="2"/>
+  <path d="m77 139 8 1m-4 11 1 13 6 3m-14 13 13 2m-29-24 7 22m-1-35 6-7" fill="none" stroke="#7f704e" stroke-width="1.6"/>
+  <path d="m35 190 34 60m-36-51 14 51m12-45 22 45" stroke="#afa077" stroke-width="3" fill="none"/>
+  <path d="M126 250q-3-29-21-35l6-17 14-3 11 15 24 4 8 36" fill="#a58f60" stroke="#746e4d" stroke-width="2"/>
+  <path d="m115 202-12-15-4 23 12 10" fill="#786e4a"/><circle cx="124" cy="209" r="2.2" fill="#454d37"/><ellipse cx="107" cy="214" rx="4" ry="3" fill="#454d37"/>
+  <path d="M6 0v250" stroke="#fff" stroke-width="3" opacity=".2"/>
+</svg>

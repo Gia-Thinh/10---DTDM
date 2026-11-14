@@ -1,0 +1,65 @@
+# Công việc SmartEdu
+
+Cập nhật: 15/11/2026. Đọc [AGENTS.md](AGENTS.md) và [PROGRESS.md](PROGRESS.md) trước khi tiếp tục.
+
+## Đồng bộ GitHub
+
+- [x] G01 — Đã gộp lịch sử GitHub vào nhánh Web, giữ README của GitHub, dùng .gitignore local, lưu hướng dẫn local tại LOCAL_SETUP.md và push merge commit 48ca33c. Đã kiểm tra blob hai file, mã nguồn và ignore rules; git ls-remote xác nhận Web đã cập nhật, main/BE/FE giữ nguyên. Xem bằng chứng trong PROGRESS.md.
+
+`[x]` nghĩa là đã hoàn thành và có kết quả thực tế; `[ ]` nghĩa là chưa hoàn thành. Công việc đang dở và phần đã làm của nó phải ghi trong PROGRESS. Chỉ đánh dấu xong sau khi kiểm tra tương ứng; không coi việc tạo file khung hoặc nút giao diện là hoàn thành nghiệp vụ.
+
+## Tài liệu chuẩn bị
+
+- [x] D01 — Đọc hai tài liệu yêu cầu và xem đủ 13 ảnh tham khảo.
+- [x] D02 — Chốt chạy local, tạo mới, bám ảnh desktop, chuẩn bị hướng AWS và hoãn luồng phụ; lưu prompt chính thức.
+- [x] D03 — Tạo AGENTS, PROGRESS và TODO tại thư mục SmartEdu.
+
+## Các bước triển khai bản demo local — đã hoàn thành
+
+- [x] T01 — Kiểm tra môi trường và chọn stack. Kiểm tra phiên bản Node/npm và các công cụ database đang dùng được; chọn frontend/backend/database theo yêu cầu local và hướng AWS. Ghi quyết định, lý do và đánh đổi vào PROGRESS, xác định cấu trúc thư mục thực tế. Không hỏi lại những lựa chọn người dùng đã chốt.
+- [x] T02 — Khởi tạo dự án mới. Tạo frontend, backend, API health check, cấu hình môi trường, scripts cài/build/start, lockfile và `.gitignore` cho secrets/database/uploads/artifacts phù hợp. Chạy được hai tiến trình local; ghi port và lệnh chính xác. Không ghi đè ba file theo dõi này khi scaffold.
+- [x] T03 — Tạo database, migrations và seed tái chạy được. Bao gồm users/profiles, classes, enrollments, sessions, attendance, books, book_copies, loans, renewal_requests và cấu trúc session/audit cần thiết. Tạo ràng buộc, dữ liệu đủ tình huống và tài khoản demo; xác nhận chạy lại seed không xóa/ghi đè dữ liệu người dùng.
+- [x] T04 — Hoàn thiện xác thực và phân quyền. Đăng ký Sinh viên, đăng nhập hai vai trò, đăng xuất, phiên hết hạn, bảo vệ route/API và chống truy cập chéo tài khoản. Hash mật khẩu, không cho tự cấp quyền Admin, không chặn vì chưa xác minh email. Xác nhận đăng nhập hoạt động trước khi nối các module còn lại.
+- [x] T05 — Tạo giao diện chung desktop. Đối chiếu 13 ảnh, tạo layout/sidebar/topbar/form/table/modal/badge và trang đăng nhập/đăng ký. Giữ đúng màu, kích thước và thứ tự menu; có trạng thái tải/rỗng/lỗi. Không triển khai mobile hoặc tương tác giả cho phần hoãn.
+- [x] T06 — Người dùng và lớp. Admin tìm/xem/thêm/sửa người dùng, tạo/sửa lớp, thêm/gỡ phân lớp và chống trùng; sĩ số tính thật, bảo toàn lịch sử. Sinh viên chỉ thấy lớp được phân. Giao diện tạo/phân lớp nằm trong mục Người dùng.
+- [x] T07 — Điểm danh đầu cuối. Tạo/chọn buổi, mở/đóng, danh sách Admin, lớp/buổi của Sinh viên, nút điểm danh, sửa trạng thái có dấu vết, thống kê và đồng bộ dữ liệu. Kiểm tra request lặp/đồng thời, buổi đóng và truy cập buổi không thuộc lớp.
+- [x] T08 — Thư viện và bản sách. Admin tạo/sửa/xem sách theo hàng ngang, quản lý bản sách và tồn kho; Sinh viên khám phá theo lưới, tìm/lọc/phân trang/xem chi tiết. Có tài nguyên bìa local và fallback; không thêm mượn/đặt trước online.
+- [x] T09 — Mượn/trả. Admin lập phiếu tại quầy và nhận trả; cập nhật tồn kho, Sách của tôi và lịch sử. Kiểm tra transaction, chống mượn trùng một bản, ba nhóm trạng thái không chồng lấn và số đếm nhất quán.
+- [x] T10 — Gia hạn. Sinh viên gửi yêu cầu cho lượt mượn của mình; Admin duyệt/từ chối và cập nhật hạn trả. Chặn yêu cầu chờ bị trùng; trạng thái hai vai trò đồng bộ sau thay đổi.
+- [x] T11 — Hồ sơ cá nhân. Avatar và sidebar mở cùng trang; trang cài đặt riêng lưu thông tin/avatar local có kiểm tra file. Các mã chỉ đọc đúng quyền; dữ liệu giữ sau refresh và cập nhật topbar.
+- [x] T12 — Dashboard và thống kê. Tính số sách/bản sách/người dùng/lượt mượn/quá hạn, biểu đồ, buổi đang mở và hoạt động gần đây từ database; cập nhật khi nghiệp vụ thay đổi. Không hardcode số liệu trong ảnh.
+- [x] T13 — Nghiệm thu và sửa lỗi. Chạy các scripts build/lint/typecheck hiện có và test tập trung vào phân quyền, điểm danh, tồn kho, gia hạn. Kiểm tra kịch bản 1–11 trong bản bàn giao, desktop của kịch bản 12, đủ 13 màn hình, refresh/khởi động lại và setup/migrations/seed theo README. Ghi bằng chứng, giới hạn và lỗi chưa xử lý.
+- [x] T14 — Hoàn thiện bàn giao. Viết README, `docs/DEMO_GUIDE.md`, `docs/AWS_MIGRATION.md`, `docs/IMPLEMENTATION_STATUS.md`, schema và `.env.example`. Liệt kê đầy đủ phần làm một phần/hoãn/chưa kiểm thử, vị trí liên quan và cách bổ sung. Cập nhật PROGRESS/TODO theo kết quả thực tế.
+
+Thứ tự trên có thể điều chỉnh theo phụ thuộc thực tế, ví dụ bổ sung seed theo module. Ghi thay đổi và bước tiếp theo vào PROGRESS; không tự bỏ nghiệp vụ quan trọng. Sau mỗi mốc, giữ ứng dụng có thể chạy và kiểm tra phần vừa làm.
+
+## Danh sách hoãn — chưa thực hiện trong bản demo
+
+Các mục này là danh sách để tham khảo khi mở rộng, không phải công việc cần tự động làm sau T14. Chỉ đưa vào kế hoạch triển khai khi người dùng yêu cầu mở rộng phạm vi.
+
+- [ ] B01 — Quên/đặt lại mật khẩu.
+- [ ] B02 — Xác minh email, gửi email và hộp thư kiểm thử.
+- [ ] B03 — Thông báo và chức năng chuông.
+- [ ] B04 — Giao diện mobile/tablet.
+- [ ] B05 — Triển khai AWS thực tế, database cloud và migrate dữ liệu.
+- [ ] B06 — Tích hợp Cognito và S3 thực tế.
+- [ ] B07 — IaC, CI/CD và giám sát production.
+- [ ] B08 — Đặt trước sách, tiền phạt, AI, xuất báo cáo, đăng nhập mạng xã hội; cần chốt nghiệp vụ trước.
+
+## Quy tắc cập nhật
+
+- Khi bắt đầu task, ghi mã task, mục tiêu gần nhất và bước đầu tiên vào PROGRESS.
+- Khi kết thúc task, ghi phần đã làm, file thay đổi, cách chạy/kiểm tra, kết quả và lỗi còn lại; chỉ tích ô khi đúng điều kiện hoàn thành.
+- Task mới phát sinh phải có mã và vị trí ưu tiên rõ; không thay đổi âm thầm phạm vi đã chốt.
+- Trước khi kết thúc phiên, ghi chính xác bước có thể thực hiện ngay khi quay lại; đồng bộ trạng thái cả ba file nếu có thay đổi quy tắc/kiến trúc.
+
+
+
+## Tiếp tục sau bàn giao
+
+- [ ] N01 — Người dùng chạy kịch bản docs/DEMO_GUIDE.md, ghi lại lỗi hoặc thay đổi mong muốn; agent sửa theo thông tin thực tế khi được yêu cầu.
+- [ ] N02 — Kiểm tra bổ sung thao tác upload JPG/PNG hợp lệ qua trình duyệt và các tổ hợp form chưa nằm trong smoke test hiện tại; đây là phần kiểm thử bổ sung, code upload đã có.
+- [ ] N03 — Nâng đồng bộ ESLint/toolchain lên dòng được hỗ trợ khi bảo trì dependencies; lint hiện tại đã qua nhưng npm có cảnh báo ESLint 9 hết hỗ trợ.
+- [ ] N04 — Nếu cần mở rộng QA, thêm browser E2E/visual regression và kiểm thử tải; chưa có yêu cầu kiểm thử production.
+
+N01–N04 ghi nhận việc tiếp tục và giới hạn sau bàn giao, không thay đổi phạm vi tính năng demo đã chốt. B01–B08 vẫn chủ động hoãn.

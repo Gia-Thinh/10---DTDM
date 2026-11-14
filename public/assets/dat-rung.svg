@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="250" viewBox="0 0 180 250" role="img" aria-labelledby="title">
+  <title id="title">Đất rừng phương Nam — Đoàn Giỏi</title>
+  <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#c8e7e3"/><stop offset="1" stop-color="#f0efd2"/></linearGradient><linearGradient id="river" x2="0" y2="1"><stop stop-color="#c3d9b1"/><stop offset="1" stop-color="#6c9f8f"/></linearGradient></defs>
+  <rect width="180" height="250" rx="5" fill="url(#sky)"/>
+  <text x="90" y="31" text-anchor="middle" font-family="Georgia,serif" font-size="23" font-style="italic" font-weight="700" fill="#195441">Đất rừng</text>
+  <text x="90" y="56" text-anchor="middle" font-family="Georgia,serif" font-size="21" font-style="italic" font-weight="700" fill="#195441">phương Nam</text>
+  <text x="90" y="77" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" letter-spacing="2" fill="#497461">ĐOÀN GIỎI</text>
+  <path d="M0 143q41-38 91 3 33-34 89-12v116H0" fill="#b6c68e"/>
+  <path d="M92 146q-32 22-10 41-4 30-68 63h145q-42-41-47-60-20-22-20-44" fill="url(#river)"/>
+  <path d="M0 156q28 4 74 25l-17 19L0 211m180-57-66 33 6 17 60 13" fill="#7b9f49"/>
+  <g stroke="#6d7e42" stroke-width="4" fill="none"><path d="m18 185 7-68m13 80 12-70m104 72-8-80m20 72-1-83"/></g>
+  <g fill="#779f3d"><path d="m25 119-22-14 20 3-3-16 8 15 23-7-20 13 13 12-20-6-19 12zm25 10-23-13 21 5 4-18 5 19 21 4-23 4-13 14zm96-8-24-11 22 4 1-18 8 18 21-7-18 13 15 13-24-7-12 11zm18-10-21-10 20 4 4-19 5 19 16 4-16 5-9 14z"/></g>
+  <g stroke="#c1cf75" stroke-width="2"><path d="m4 205 7-39m40 25 9-38m110 49-5-43"/></g>
+  <path d="M52 218q37 19 82-1-19 24-44 20-24-1-38-19" fill="#4f694c"/><path d="m62 222 61-1" stroke="#d2b270" stroke-width="3"/>
+  <path d="m96 215 1-21 11 4 6 22" fill="#c79653"/><circle cx="100" cy="189" r="6" fill="#936a3f"/><path d="m92 188 8-10 14 12" fill="#455e3d"/><path d="m111 200 17 38" stroke="#675f38" stroke-width="2"/>
+  <g stroke="#e4edc8" stroke-width="1" opacity=".7"><path d="M12 231h26m5 12h26m45 3h41m-32-38h22m-63-4h11"/></g>
+  <path d="M6 0v250" stroke="#fff" stroke-width="3" opacity=".25"/>
+</svg>

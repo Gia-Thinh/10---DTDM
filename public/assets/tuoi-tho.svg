@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="250" viewBox="0 0 180 250" role="img" aria-labelledby="title">
+  <title id="title">Cho tôi xin một vé đi tuổi thơ — Nguyễn Nhật Ánh</title>
+  <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#a4d7ee"/><stop offset="1" stop-color="#fff7dd"/></linearGradient></defs>
+  <rect width="180" height="250" rx="5" fill="url(#sky)"/>
+  <path d="M0 96q19-19 37-4 22-16 41 6H0m104 17q15-16 32-5 29-18 44 7z" fill="#fff" opacity=".7"/>
+  <text x="90" y="29" text-anchor="middle" fill="#254d69" font-family="Georgia,serif" font-size="21" font-style="italic" font-weight="700">Cho tôi xin</text>
+  <text x="90" y="53" text-anchor="middle" fill="#254d69" font-family="Georgia,serif" font-size="21" font-style="italic" font-weight="700">một vé đi</text>
+  <text x="90" y="78" text-anchor="middle" fill="#254d69" font-family="Georgia,serif" font-size="24" font-style="italic" font-weight="700">tuổi thơ</text>
+  <text x="90" y="96" text-anchor="middle" fill="#527286" font-family="Arial,sans-serif" font-size="8" letter-spacing="1">NGUYỄN NHẬT ÁNH</text>
+  <path d="M0 191q51-23 96-4 39-20 84-5v68H0" fill="#b8c66a"/>
+  <path d="M0 223q63-21 180-7v34H0" fill="#8daa5f"/>
+  <g stroke="#91ad58" stroke-width="2"><path d="m7 250 8-70m5 70 9-84m13 84 5-63m13 63 4-53m64 53 9-68m0 68 12-87m8 87 9-67m4 67 8-92"/></g>
+  <g stroke="#c4ba64" stroke-width="2" fill="#dfcf77"><path d="m15 195 2-34m14 30 5-40m111 44 5-41m10 38 8-46"/><path d="m18 166-6-6 6 2 5-3-4 8m17-10-5-5 5 2 5-2-5 7m115 1-5-5 6 1 5-3-5 8m18-7-5-5 6 1 5-3-5 8"/></g>
+  <g transform="translate(68 145)"><path d="m3 45 2 31m20-31-1 31" stroke="#bd9866" stroke-width="5"/><path d="m0 24-5 31 36 1-5-34" fill="#ecc74b" stroke="#c7a43d" stroke-width="1.5"/><path d="m0 32-9 26m36-26 8 24" stroke="#d6ad76" stroke-width="5" stroke-linecap="round"/><circle cx="14" cy="10" r="16" fill="#ddbd86"/><path d="m-1 12-7-10 7 1-2-9 7 4 4-9 6 7 8-8-1 9 10-2-5 8 8 3-8 4-2 9-7-8-12 5-6-2" fill="#405644"/><path d="m5 73-4 7h11m12-7 8 7H21" stroke="#52664b" stroke-width="4" stroke-linecap="round"/></g>
+  <path d="m132 127 35-12-14 19-5-7-16 0m16 0 19-12" fill="#ecc05a" stroke="#cda94a" stroke-width="1"/><path d="m128 137-14 7m8-1-18 8" fill="none" stroke="#a6bcad" stroke-dasharray="3 4"/>
+  <path d="M6 0v250" stroke="#fff" stroke-width="3" opacity=".25"/>
+</svg>

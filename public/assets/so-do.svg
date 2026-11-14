@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="250" viewBox="0 0 180 250" role="img" aria-labelledby="title">
+  <title id="title">Số đỏ — Vũ Trọng Phụng</title>
+  <defs><linearGradient id="red" x2="0" y2="1"><stop stop-color="#ef6544"/><stop offset="1" stop-color="#bf3b2c"/></linearGradient></defs>
+  <rect width="180" height="250" rx="5" fill="url(#red)"/>
+  <path d="M0 142h25v-21h27v129H0m128-106h22v-25h23v19h7v112h-52" fill="#eab05e"/>
+  <path d="m0 144 25-14 27 14m76 1 23-13 29 13" fill="#f4c980"/>
+  <g fill="#be653b"><path d="M7 157h8v14H7m19-14h8v14h-8m-18 17h8v14H8m19-14h8v14h-8m111-44h8v15h-8m20-15h8v15h-8m-20 16h8v15h-8m20-15h8v15h-8"/></g>
+  <text x="90" y="48" text-anchor="middle" fill="#fff4c7" font-family="Georgia,serif" font-size="43" font-style="italic">Số đỏ</text>
+  <text x="90" y="73" text-anchor="middle" fill="#ffe0b3" font-family="Arial,sans-serif" font-size="9" letter-spacing="1.5">VŨ TRỌNG PHỤNG</text>
+  <path d="M27 250q4-47 38-54h49q36 14 41 54" fill="#6c493e"/>
+  <path d="m65 196 24 46 25-47-20-9" fill="#f1d9a6"/>
+  <path d="m86 211 8-3 8 11-9 28-9-24" fill="#4d5143"/>
+  <path d="m66 198-15 15 16 10-8 8 30 19m26-53 14 16-16 10 6 8-26 19" fill="none" stroke="#a57456" stroke-width="2"/>
+  <path d="m67 184 3 21 22 11 20-18-5-32" fill="#deb77d"/>
+  <path d="M58 138q1-31 31-32 33 5 28 39l-1 31-14 22-26-5-16-25" fill="#e8c48a" stroke="#80553a" stroke-width="2"/>
+  <path d="M58 151q-8-34 23-37 20-10 35 13l-24-3-22 16-1 25-9-4" fill="#3f4135"/>
+  <ellipse cx="85" cy="120" rx="50" ry="12" fill="#9c4930" stroke="#763c2b" stroke-width="2" transform="rotate(-12 85 120)"/>
+  <path d="M51 116 58 91q13-10 37-5l15 19" fill="#ac5634" stroke="#763c2b" stroke-width="2"/><path d="m55 108 48-10" stroke="#713d2e" stroke-width="5"/>
+  <path d="m82 151 9-2m9-2 8 1m-13 5-3 15 10 2m-22 6q12-9 25-2" fill="none" stroke="#644835" stroke-width="2"/>
+  <path d="m87 176 7-6 11 6-10-1-8 4" fill="#343c32"/>
+  <path d="M6 0v250" stroke="#fff" stroke-width="3" opacity=".2"/>
+</svg>

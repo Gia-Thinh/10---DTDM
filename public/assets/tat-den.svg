@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="250" viewBox="0 0 180 250" role="img" aria-labelledby="title">
+  <title id="title">Tắt đèn — Ngô Tất Tố</title>
+  <defs><linearGradient id="paper" x2="0" y2="1"><stop stop-color="#ded4c1"/><stop offset="1" stop-color="#b6a990"/></linearGradient></defs>
+  <rect width="180" height="250" rx="5" fill="url(#paper)"/>
+  <path d="M0 105q43-23 90-3 35-20 90-5v153H0" fill="#c7bba2"/>
+  <text x="90" y="49" text-anchor="middle" fill="#393b2f" font-family="Georgia,serif" font-size="34" font-weight="700">Tắt đèn</text>
+  <text x="90" y="74" text-anchor="middle" fill="#625f4a" font-family="Arial,sans-serif" font-size="9" letter-spacing="2">NGÔ TẤT TỐ</text>
+  <path d="M106 179h61v50h-61z" fill="#928a72"/><path d="m96 182 40-33 40 33" fill="#645f50"/><path d="M117 197h12v17h-12m15 15v-37h14v37m7-33h7v15h-7" fill="#514f44"/>
+  <path d="M162 165q-5-31 4-55m-3 29-10-19m12 7 10-13m-11 2-3-13" fill="none" stroke="#777663" stroke-width="3"/>
+  <path d="M11 250q-1-54 33-65l26-3 44 68" fill="#78735d"/>
+  <path d="m52 178 2 25 25 8 4-26" fill="#b8aa86"/>
+  <path d="M38 139q5-21 29-19 28 4 24 26l2 21-12 22-22 3-15-17" fill="#cabc96" stroke="#8e866b" stroke-width="1.5"/>
+  <path d="m43 144 5 30 7 12-13-3-14-21 1-20" fill="#4f5447"/>
+  <path d="M12 153 53 100l49 46q-37-8-90 7" fill="#d4c69f" stroke="#8e866b" stroke-width="2"/><path d="m23 145 29-38-19 37m20-38 13 35m-7-34 32 34" fill="none" stroke="#b6aa87"/>
+  <path d="m65 151 7-1m9 2 7 1m-13 1-1 12 6 1m-14 9 17-1" fill="none" stroke="#756f59" stroke-width="1.5"/>
+  <path d="m41 193 20 57m-26-51 10 51m20-43 18 43" stroke="#aaa185" stroke-width="2"/>
+  <path d="M108 250q3-18 24-23 26 1 48 8v15" fill="#a99c7f"/>
+  <path d="M6 0v250" stroke="#fff" stroke-width="3" opacity=".2"/>
+</svg>
