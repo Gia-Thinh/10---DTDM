@@ -1,8 +1,8 @@
 # Kịch bản trình bày SmartEdu local
 
-Chạy theo README, mở desktop 1440 × 1024 hoặc cửa sổ desktop đủ rộng. Dùng một cửa sổ thường cho Admin và một cửa sổ ẩn danh hoặc browser profile khác cho Sinh viên để giữ hai phiên độc lập. Hai tab cùng profile dùng chung cookie, đăng nhập tab này sẽ thay tài khoản của tab kia.
+Chạy theo [LOCAL_SETUP.md](../LOCAL_SETUP.md), mở desktop 1440 × 1024 hoặc cửa sổ desktop đủ rộng. Dùng một cửa sổ thường cho Admin và một cửa sổ ẩn danh hoặc browser profile khác cho Sinh viên để giữ hai phiên độc lập. Hai tab cùng profile dùng chung cookie, đăng nhập tab này sẽ thay tài khoản của tab kia.
 
-Tài khoản/mật khẩu demo nằm trong README. Các thao tác dưới đây thay đổi dữ liệu local thật; không tự reset giữa các bước.
+Tài khoản/mật khẩu demo nằm trong [LOCAL_SETUP.md](../LOCAL_SETUP.md). Các thao tác dưới đây thay đổi dữ liệu local thật; không tự reset giữa các bước.
 
 ## 1. Giới thiệu và đăng nhập
 

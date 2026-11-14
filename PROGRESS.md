@@ -2,13 +2,22 @@
 
 Cập nhật: 15/11/2026 — giờ Việt Nam.
 
+## G01 — Đưa mã nguồn lên GitHub
+
+- Yêu cầu ngày 15/11/2026: làm trên nhánh `Web` trước, giữ nguyên `README.md` từ GitHub và dùng `.gitignore` của SmartEdu local.
+- Đã kiểm tra hai lịch sử độc lập: local `edc4cd5`, GitHub main `a46e832`; GitHub hiện có README và gitignore. Merge trên main đã hủy; đang hoàn tất merge trên Web.
+- Hướng dẫn chạy local và tài khoản demo được giữ tại `LOCAL_SETUP.md`; README gốc của GitHub mô tả định hướng cloud, không phải trạng thái triển khai hiện tại.
+- File thay đổi: README.md, LOCAL_SETUP.md, AGENTS.md, PROGRESS.md, TODO.md, docs/DEMO_GUIDE.md và docs/IMPLEMENTATION_STATUS.md. Giữ nguyên .gitignore local và mã nguồn ứng dụng.
+- Việc đang làm: kiểm tra file đã stage, commit, push nhánh Web và đối chiếu commit trên GitHub. Chưa đánh dấu push hoàn thành.
+- Dữ liệu local vẫn ở `.data`; không chạy server, migrate, seed hoặc kiểm thử nghiệp vụ trong tác vụ Git này.
+
 ## Checkpoint hiện tại
 
 - Bản demo local đã triển khai; T01–T14 hoàn thành. Không có hạng mục nghiệp vụ chính đang làm dở.
 - Source tại `C:\Mon_Hoc\DienToanDamMay\web\SmartEdu`; database đã tạo tại `.data/smartedu.sqlite`, ảnh tải lên tại `.data/uploads`.
 - Đã chạy frontend/API dev và bản build bằng npm start, kiểm tra trên browser. Các server do phiên này khởi động đã dừng sau QA; không có session server cần tiếp tục.
 - Mở lại: đứng tại thư mục SmartEdu, chạy `npm.cmd run dev`; frontend `http://127.0.0.1:5173`, API `http://127.0.0.1:3001`. Hoặc `npm.cmd start` để dùng bản build cùng origin port 3001.
-- Tài khoản demo: xem README.md; không ghi mật khẩu/secret trong checkpoint.
+- Tài khoản demo: xem LOCAL_SETUP.md; không ghi mật khẩu/secret trong checkpoint.
 - Kết quả: setup/seed lặp, typecheck, lint, build và 7/7 API test đã qua; database integrity ok, không lỗi khóa ngoại; kiểm tra UI desktop và bản build đã thực hiện.
 - Bước tiếp theo: người dùng chạy DEMO_GUIDE, agent sửa lỗi/phản hồi cụ thể nếu có. Công việc kiểm thử bổ sung và bảo trì không chặn demo nằm ở N01–N04 trong TODO.
 - Phần hoãn: quên mật khẩu/email/thông báo/mobile/AWS và các mục chi tiết trong docs/IMPLEMENTATION_STATUS.md. Không coi các mục hoãn là đã code.
@@ -16,7 +25,7 @@ Cập nhật: 15/11/2026 — giờ Việt Nam.
 ## Khi nối lại phiên làm việc
 
 1. Đọc AGENTS.md, file này và TODO.md; đối chiếu source/DB thay vì chỉ dựa vào ô hoàn thành.
-2. Đọc README.md để biết lệnh và tài khoản, docs/IMPLEMENTATION_STATUS.md để biết giới hạn, docs/DEMO_GUIDE.md để trình bày và docs/AWS_MIGRATION.md nếu được yêu cầu làm cloud.
+2. Đọc LOCAL_SETUP.md để biết lệnh và tài khoản, docs/IMPLEMENTATION_STATUS.md để biết giới hạn, docs/DEMO_GUIDE.md để trình bày và docs/AWS_MIGRATION.md nếu được yêu cầu làm cloud. README.md được giữ theo bản GitHub theo yêu cầu người dùng.
 3. Prompt gốc: ../Readme/SmartEdu_Prompt_Codex.md; nghiệp vụ: ../Readme/SmartEdu_Codex_Handoff.md; thiết kế: ../Readme/SmartEdu_13_prompt_giao_dien.md và 13 ảnh tại ../design.
 4. Kiểm tra port/process còn sống trước khi khởi động mới; không reset hoặc seed ghi đè dữ liệu demo đang có.
 
