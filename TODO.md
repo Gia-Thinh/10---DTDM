@@ -4,7 +4,7 @@ Cập nhật: 15/11/2026. Đọc [AGENTS.md](AGENTS.md) và [PROGRESS.md](PROGRE
 
 ## Đồng bộ GitHub
 
-- [ ] G01 — Gộp lịch sử GitHub vào nhánh Web, giữ README của GitHub, dùng .gitignore local, lưu hướng dẫn local tại LOCAL_SETUP.md; commit, push Web và xác minh remote. Đã xử lý lựa chọn hai file; đang kiểm tra trước khi commit/push. Main, BE và FE không thuộc phạm vi cập nhật lần này.
+- [x] G01 — Đã gộp lịch sử GitHub vào nhánh Web, giữ README của GitHub, dùng .gitignore local, lưu hướng dẫn local tại LOCAL_SETUP.md và push merge commit 48ca33c. Đã kiểm tra blob hai file, mã nguồn và ignore rules; git ls-remote xác nhận Web đã cập nhật, main/BE/FE giữ nguyên. Xem bằng chứng trong PROGRESS.md.
 
 `[x]` nghĩa là đã hoàn thành và có kết quả thực tế; `[ ]` nghĩa là chưa hoàn thành. Công việc đang dở và phần đã làm của nó phải ghi trong PROGRESS. Chỉ đánh dấu xong sau khi kiểm tra tương ứng; không coi việc tạo file khung hoặc nút giao diện là hoàn thành nghiệp vụ.
 

@@ -5,10 +5,12 @@ Cập nhật: 15/11/2026 — giờ Việt Nam.
 ## G01 — Đưa mã nguồn lên GitHub
 
 - Yêu cầu ngày 15/11/2026: làm trên nhánh `Web` trước, giữ nguyên `README.md` từ GitHub và dùng `.gitignore` của SmartEdu local.
-- Đã kiểm tra hai lịch sử độc lập: local `edc4cd5`, GitHub main `a46e832`; GitHub hiện có README và gitignore. Merge trên main đã hủy; đang hoàn tất merge trên Web.
+- Đã gộp hai lịch sử độc lập: local `edc4cd5` và GitHub main `a46e832`, tạo merge commit `48ca33c` trên Web. Merge trên main đã hủy; main local vẫn ở `edc4cd5`.
 - Hướng dẫn chạy local và tài khoản demo được giữ tại `LOCAL_SETUP.md`; README gốc của GitHub mô tả định hướng cloud, không phải trạng thái triển khai hiện tại.
 - File thay đổi: README.md, LOCAL_SETUP.md, AGENTS.md, PROGRESS.md, TODO.md, docs/DEMO_GUIDE.md và docs/IMPLEMENTATION_STATUS.md. Giữ nguyên .gitignore local và mã nguồn ứng dụng.
-- Việc đang làm: kiểm tra file đã stage, commit, push nhánh Web và đối chiếu commit trên GitHub. Chưa đánh dấu push hoàn thành.
+- Đã push Web lên `https://github.com/Gia-Thinh/10---DTDM`; `git ls-remote` xác nhận Web ở `48ca33c`, main vẫn `a46e832`, BE và FE vẫn `d1a581c`. Web đã theo dõi origin/Web.
+- Kiểm tra đạt: không còn xung đột; README khớp blob origin/main; gitignore khớp bản local; LOCAL_SETUP khớp README local ban đầu; mã nguồn ứng dụng không thay đổi; `git diff --check` đạt; node_modules/dist/.env/.data/.test-data/artifacts/log được bỏ qua và không có trong file đã track.
+- G01 hoàn thành. Bước tiếp theo: xem nhánh Web trên GitHub và chạy demo theo LOCAL_SETUP.md; chỉ cập nhật main khi người dùng yêu cầu.
 - Dữ liệu local vẫn ở `.data`; không chạy server, migrate, seed hoặc kiểm thử nghiệp vụ trong tác vụ Git này.
 
 ## Checkpoint hiện tại
