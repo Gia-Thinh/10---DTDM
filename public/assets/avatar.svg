@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Ảnh đại diện sinh viên</title>
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#bfdbfe"/><stop offset="1" stop-color="#60a5fa"/></linearGradient></defs>
+  <circle cx="64" cy="64" r="63" fill="url(#bg)"/>
+  <circle cx="64" cy="46" r="21" fill="#fff"/>
+  <path d="M27 103c0-22 14-34 37-34s37 12 37 34c-20 14-54 14-74 0" fill="#fff"/>
+  <circle cx="64" cy="64" r="62" fill="none" stroke="#93c5fd" stroke-width="2"/>
+</svg>

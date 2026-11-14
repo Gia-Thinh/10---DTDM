@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="110" viewBox="0 0 140 110" role="img" aria-labelledby="title">
+  <title id="title">SmartEdu</title>
+  <g fill="none" stroke="#2563eb" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M28 17c14-8 27-7 42 3 15-10 28-11 42-3v47c-15-7-28-5-42 4-14-9-27-11-42-4z" fill="#fff" stroke-width="5"/>
+    <path d="M70 21v45" stroke-width="4"/>
+    <path d="M39 25c7-2 13 0 20 3m-20 8c7-2 13 0 20 3m-20 8c7-2 13 0 20 3m22-22c6-3 13-5 20-3m-20 14c6-3 13-5 20-3m-20 14c6-3 13-5 20-3" stroke="#bfdbfe" stroke-width="5"/>
+    <circle cx="109" cy="61" r="19" fill="#2563eb" stroke="#fff" stroke-width="3"/>
+    <path d="m100 61 6 6 12-13" stroke="#fff" stroke-width="3"/>
+  </g>
+  <text x="70" y="99" text-anchor="middle" fill="#2563eb" font-family="Arial, sans-serif" font-size="25" font-weight="700" letter-spacing="-.8">SmartEdu</text>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="250" viewBox="0 0 180 250" role="img" aria-labelledby="title">
+  <title id="title">Tôi thấy hoa vàng trên cỏ xanh — Nguyễn Nhật Ánh</title>
+  <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#84c9ec"/><stop offset="1" stop-color="#e8f6e0"/></linearGradient></defs>
+  <rect width="180" height="250" rx="5" fill="url(#sky)"/>
+  <g fill="#fff" opacity=".65"><path d="M0 92q14-19 28-6 22-14 37 7H0m114 11q14-21 30-8 20-12 36 9z"/></g>
+  <text x="90" y="29" text-anchor="middle" fill="#173c58" font-family="Georgia,serif" font-size="20" font-style="italic" font-weight="700">Tôi thấy</text>
+  <text x="90" y="53" text-anchor="middle" fill="#173c58" font-family="Georgia,serif" font-size="22" font-style="italic" font-weight="700">hoa vàng</text>
+  <text x="90" y="78" text-anchor="middle" fill="#173c58" font-family="Georgia,serif" font-size="20" font-style="italic" font-weight="700">trên cỏ xanh</text>
+  <text x="90" y="97" text-anchor="middle" fill="#3b6173" font-family="Arial,sans-serif" font-size="8" letter-spacing="1">NGUYỄN NHẬT ÁNH</text>
+  <path d="M0 171q54-31 99 0 41-20 81-3v82H0" fill="#92b64b"/>
+  <path d="M0 195q60-25 180-3v58H0" fill="#669849"/>
+  <g stroke="#a8c354" stroke-width="2"><path d="m9 250 8-57m7 57 8-83m6 83 12-57m9 57-2-75m19 75 6-62m60 62-4-72m21 72 6-80m8 80 10-57"/></g>
+  <g transform="translate(92 144)"><path d="m-3 48 9-36 20 9 7 31" fill="#4385b5"/><circle cx="13" cy="7" r="12" fill="#dba777"/><path d="M2 11q-9-14 2-19 14-10 22 8l-7 1-2 8-5-6-3 9" fill="#384632"/><path d="m11 26-15 17-13-2" fill="none" stroke="#dba777" stroke-width="5" stroke-linecap="round"/><path d="m11 48 26 4" stroke="#405d45" stroke-width="7" stroke-linecap="round"/></g>
+  <g fill="#f5d64b"><circle cx="18" cy="196" r="5"/><circle cx="34" cy="175" r="4"/><circle cx="52" cy="203" r="5"/><circle cx="66" cy="183" r="4"/><circle cx="24" cy="222" r="5"/><circle cx="77" cy="222" r="5"/><circle cx="148" cy="193" r="5"/><circle cx="167" cy="177" r="4"/><circle cx="134" cy="224" r="5"/><circle cx="161" cy="232" r="6"/><circle cx="45" cy="240" r="5"/><circle cx="107" cy="238" r="4"/></g>
+  <path d="M6 0v250" stroke="#fff" stroke-width="3" opacity=".25"/>
+</svg>

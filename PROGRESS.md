@@ -1,0 +1,106 @@
+# Tiến độ SmartEdu
+
+Cập nhật: 15/11/2026 — giờ Việt Nam.
+
+## Checkpoint hiện tại
+
+- Bản demo local đã triển khai; T01–T14 hoàn thành. Không có hạng mục nghiệp vụ chính đang làm dở.
+- Source tại `C:\Mon_Hoc\DienToanDamMay\web\SmartEdu`; database đã tạo tại `.data/smartedu.sqlite`, ảnh tải lên tại `.data/uploads`.
+- Đã chạy frontend/API dev và bản build bằng npm start, kiểm tra trên browser. Các server do phiên này khởi động đã dừng sau QA; không có session server cần tiếp tục.
+- Mở lại: đứng tại thư mục SmartEdu, chạy `npm.cmd run dev`; frontend `http://127.0.0.1:5173`, API `http://127.0.0.1:3001`. Hoặc `npm.cmd start` để dùng bản build cùng origin port 3001.
+- Tài khoản demo: xem README.md; không ghi mật khẩu/secret trong checkpoint.
+- Kết quả: setup/seed lặp, typecheck, lint, build và 7/7 API test đã qua; database integrity ok, không lỗi khóa ngoại; kiểm tra UI desktop và bản build đã thực hiện.
+- Bước tiếp theo: người dùng chạy DEMO_GUIDE, agent sửa lỗi/phản hồi cụ thể nếu có. Công việc kiểm thử bổ sung và bảo trì không chặn demo nằm ở N01–N04 trong TODO.
+- Phần hoãn: quên mật khẩu/email/thông báo/mobile/AWS và các mục chi tiết trong docs/IMPLEMENTATION_STATUS.md. Không coi các mục hoãn là đã code.
+
+## Khi nối lại phiên làm việc
+
+1. Đọc AGENTS.md, file này và TODO.md; đối chiếu source/DB thay vì chỉ dựa vào ô hoàn thành.
+2. Đọc README.md để biết lệnh và tài khoản, docs/IMPLEMENTATION_STATUS.md để biết giới hạn, docs/DEMO_GUIDE.md để trình bày và docs/AWS_MIGRATION.md nếu được yêu cầu làm cloud.
+3. Prompt gốc: ../Readme/SmartEdu_Prompt_Codex.md; nghiệp vụ: ../Readme/SmartEdu_Codex_Handoff.md; thiết kế: ../Readme/SmartEdu_13_prompt_giao_dien.md và 13 ảnh tại ../design.
+4. Kiểm tra port/process còn sống trước khi khởi động mới; không reset hoặc seed ghi đè dữ liệu demo đang có.
+
+## Quyết định đã chốt và kiến trúc thực tế
+
+| Nội dung | Trạng thái |
+| --- | --- |
+| Source | Tạo mới tại SmartEdu, không clone repository cũ |
+| Mục tiêu | Local để test/demo, kiến trúc hướng AWS; chưa deploy cloud |
+| Frontend | React 19.3.1, Vite 7.3.8, TypeScript 5.9.3, React Query, React Router, CSS riêng theo ảnh, Lucide, font Be Vietnam Pro local |
+| Backend | Express 5.3.0, TypeScript; Node 24.15.0; scrypt password, cookie HttpOnly, token hash/session database |
+| Database | SQLite runtime 3.51.3 qua node:sqlite; migrations/seed tại db, SQL/transaction adapter tại apps/api/database.ts |
+| Storage | LocalFileStorage tại apps/api/storage.ts; JPG/PNG, tối đa 5 MB |
+| Thư mục | apps/web, apps/api, db, public/assets, tests, scripts, docs; runtime .data, tests .test-data, build dist |
+| Vai trò | Admin và Sinh viên; tự đăng ký chỉ là Sinh viên |
+| Điểm danh | Bấm nút theo lớp/buổi đang mở; snapshot danh sách, unique constraint, audit khi Admin sửa |
+| Thư viện | Từng bản sách riêng; Admin mượn/trả tại quầy; Sinh viên gửi gia hạn, Admin duyệt/từ chối |
+| Giao diện | Theo 13 ảnh desktop; không mobile; số liệu từ DB thay vì con số minh họa |
+| Đồng bộ | Invalidate sau thao tác và polling 15 giây, chưa WebSocket/SSE |
+
+Version chính xác của mọi dependency được lưu trong package-lock.json. npm 11.12.1 đã được dùng để cài. npm có cảnh báo ESLint 9 hết hỗ trợ; đã ghi TODO bảo trì, lint hiện qua.
+
+## Các phần đã hoàn thành
+
+| Công việc | Kết quả và vị trí chính |
+| --- | --- |
+| D01–D03 | Đọc đủ sáu Markdown ban đầu/13 ảnh, chốt yêu cầu, prompt và ba file theo dõi |
+| T01–T02 | Kiểm tra môi trường, chọn stack, package/lockfile/scripts, frontend/API chạy dev và bản build |
+| T03 | db/migrations/001_initial.sql, db/seed.ts, db/cli.ts; database local thật, seed không ghi đè |
+| T04 | Đăng ký/đăng nhập/đăng xuất/nhớ phiên, phân quyền API và route; auth.tsx/main.tsx, app.ts/domain.ts |
+| T05 | Layout desktop, component chung, các trạng thái UI, logo/avatar/8 bìa SVG; common.tsx/styles.css/public/assets |
+| T06 | Người dùng, tạo/sửa lớp, phân/gỡ lớp; pages/admin.tsx, app.ts/services.ts |
+| T07 | Buổi/mở/đóng/điểm danh/sửa/audit/snapshot; pages/attendance.tsx, services.ts |
+| T08 | Sách/bản sách/bìa/tìm/lọc/phân trang, thư viện Sinh viên; pages/library.tsx, services.ts/storage.ts |
+| T09–T10 | Mượn/trả, tồn kho, lịch sử, yêu cầu và quyết định gia hạn; services.ts/library.tsx |
+| T11 | Hồ sơ và trang cài đặt riêng, avatar local, đồng bộ tên/avatar; pages/profile.tsx |
+| T12 | Dashboard/biểu đồ/số đếm từ DB; pages/admin.tsx và /api/dashboard |
+| T13 | API integration + typecheck/lint/build, browser smoke test desktop, kiểm tra bản build và DB |
+| T14 | README, DEMO_GUIDE, SCHEMA, AWS_MIGRATION, IMPLEMENTATION_STATUS và checkpoint/TODO |
+
+## Dữ liệu tại thời điểm bàn giao
+
+- Migration: 001_initial.sql. Seed marker: demo-v1; ngày seed theo mốc tạo lần đầu, không tự dịch ngày khi chạy lại.
+- 1 Admin, 12 Sinh viên, 3 lớp, 3 buổi, 8 đầu sách/79 bản, 12 lượt mượn (9 chưa trả/3 đã trả), 1 yêu cầu gia hạn pending.
+- Browser QA đã dùng Minh Anh bấm điểm danh tại CNTT01/Buổi 03. Buổi này hiện 9/12 đã điểm danh; dữ liệu giữ nguyên sau restart. CNTT03 có 6 người đã điểm danh.
+- Browser đã lưu lại form lớp và hồ sơ với giá trị hiện có để kiểm tra thao tác, không xóa dữ liệu.
+- Khi demo lần điểm danh mới, tạo buổi mới theo DEMO_GUIDE hoặc dùng Sinh viên chưa điểm danh. Seed lại không xóa kết quả đã có.
+- Không có cơ chế reset database tự động; README hướng dẫn chọn một DATABASE_PATH mới để có bộ demo mới mà vẫn giữ database cũ.
+
+## Kiểm tra đã chạy và bằng chứng
+
+| Kiểm tra | Kết quả |
+| --- | --- |
+| npm run setup | Qua, database và seed đã tạo |
+| npm run db:seed lần hai | Qua, báo seed tồn tại và giữ nguyên dữ liệu |
+| npm run typecheck | Exit 0 cho frontend/backend/tests |
+| npm run lint | Exit 0 |
+| npm run build | Exit 0, dist/web và dist/api |
+| npm test | 7/7 qua; database riêng .test-data, không sửa database demo |
+| PRAGMA integrity_check / foreign_key_check | ok / không có lỗi |
+| Browser dev | Mở 13 màn hình + đăng ký; hai vai trò, lưu lớp/hồ sơ, tìm sách không dấu, điểm danh rồi refresh, Admin thấy 9/12 |
+| Browser bản build | npm start port 3001; SPA deep link /admin, session/dữ liệu cũ còn, không ảnh hỏng hoặc tràn ngang tại viewport đã kiểm tra |
+| Console browser cuối | Không có error/warn trong các tab kiểm tra cuối |
+| Tài liệu/tài nguyên cuối | 8 Markdown có liên kết hợp lệ, 11 SVG hợp lệ, 2 ảnh chụp đã lưu; T01–T14 được đồng bộ trong TODO |
+
+Test API tập trung vào auth/role, lớp và snapshot, điểm danh lặp/đồng thời/buổi đóng/audit, mượn trùng bản/tồn kho, gia hạn chéo tài khoản/pending/duyệt/từ chối, profile/file sai/CSRF/seed và dữ liệu/session qua restart.
+
+Ảnh chụp: artifacts/student-library.jpg và artifacts/admin-dashboard.jpg. Kiểm tra desktop đã dùng viewport 1440×1024 và cửa sổ 1280px; chưa nghiệm thu mobile hoặc visual regression tự động. Chưa kiểm tra upload file hợp lệ bằng browser, tải lớn hoặc nhiều instance; xem tài liệu trạng thái.
+
+Sandbox chặn registry và HTTP loopback: cài npm/test/server đã chạy qua quyền thực thi được duyệt. Lỗi placeholder seed ở lần setup đầu đã sửa; transaction rollback trước khi seed lại. Lúc định dạng source, Vite restart làm tab QA cũ mất kết nối tạm thời; mở tab mới đã phục hồi và xác nhận app bình thường.
+
+## Phần chưa làm và công việc mở rộng
+
+Liệt kê đầy đủ tại docs/IMPLEMENTATION_STATUS.md, bao gồm hiện trạng, file tích hợp nếu có, phụ thuộc và cách kiểm tra khi bổ sung. Chưa có code quên/đặt lại mật khẩu, email/verification, thông báo, mobile, AWS hosting/RDS/Cognito/S3, IaC/CI/CD/monitoring, backup tự động, đặt trước/tiền phạt/AI/xuất báo cáo/đăng nhập xã hội.
+
+Nghiệp vụ demo chính đã có. Các phần kiểm thử chưa bao phủ hết và TODO bảo trì vẫn được ghi riêng, không báo là production-ready hoặc đã triển khai AWS.
+
+## Nhật ký các mốc triển khai
+
+| Ngày | Mốc | Kết quả |
+| --- | --- | --- |
+| 15/11/2026 | Chuẩn bị | Prompt, yêu cầu, 13 ảnh và AGENTS/PROGRESS/TODO |
+| 15/11/2026 | T01–T03 | Chọn/cài stack, schema/migrations/seed và database local |
+| 15/11/2026 | API | Auth, nghiệp vụ, constraints; 7/7 integration test |
+| 15/11/2026 | UI T04–T12 | 13 màn hình + đăng ký và form phụ, SVG local, CSS theo ảnh |
+| 15/11/2026 | T13 | Typecheck/lint/build/test, browser hai vai trò, restart/bản build, integrity DB |
+| 15/11/2026 | T14 | Tài liệu bàn giao, phần hoãn, hướng AWS và checkpoint hoàn thành demo |
