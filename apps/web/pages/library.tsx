@@ -9,12 +9,14 @@ import {
   Pencil,
   Plus,
   Search as SearchIcon,
+  Trash2,
 } from 'lucide-react';
 import { api, date, fileData, matches, offsetDate, today } from '../api';
 import {
   Action,
   Badge,
   Cover,
+  DeleteConfirmation,
   EntityForm,
   Modal,
   Notice,
@@ -44,6 +46,17 @@ function BookForm({ book, onClose }: { book: any; onClose: () => void }) {
   const [uploading, setUploading] = useState(false);
   const action = useAction();
   const toast = useToast();
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  if (confirmDelete && book.id)
+    return (
+      <DeleteConfirmation
+        title="Xác nhận xóa sách"
+        description={`Xóa “${book.title}” (${book.code}) và các bản sách khỏi danh sách quản lý và thư viện?`}
+        onConfirm={() => api('/books/' + book.id, 'DELETE')}
+        onCancel={() => setConfirmDelete(false)}
+        onDeleted={onClose}
+      />
+    );
   return (
     <Modal title={book.id ? 'Chỉnh sửa sách' : 'Thêm sách mới'} onClose={onClose} wide>
       <form
@@ -120,6 +133,17 @@ function BookForm({ book, onClose }: { book: any; onClose: () => void }) {
         </div>
         <Notice>Không thể giảm tổng số bản xuống thấp hơn số bản đang được mượn.</Notice>
         <div className="form-actions">
+          {book.id && (
+            <button
+              type="button"
+              className="btn danger delete-button"
+              disabled={action.pending || uploading}
+              onClick={() => setConfirmDelete(true)}
+            >
+              <Trash2 size={16} />
+              Xóa sách
+            </button>
+          )}
           <button
             type="button"
             className="btn secondary"

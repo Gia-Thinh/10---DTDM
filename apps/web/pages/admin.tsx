@@ -195,6 +195,15 @@ function UserForm({ user, onClose }: { user: any; onClose: () => void }) {
             }
       }
       onClose={onClose}
+      deletion={
+        user?.id
+          ? {
+              label: 'Xóa người dùng',
+              description: `Xóa “${user.name}” (${user.student_code}) khỏi danh sách người dùng? Tài khoản sẽ không thể đăng nhập và được gỡ khỏi các lớp hiện tại.`,
+              onConfirm: () => api('/users/' + user.id, 'DELETE'),
+            }
+          : undefined
+      }
       onSave={(d) =>
         api(user?.id ? '/users/' + user.id : '/users', user?.id ? 'PATCH' : 'POST', {
           ...d,

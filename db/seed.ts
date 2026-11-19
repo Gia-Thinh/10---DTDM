@@ -134,7 +134,7 @@ export function seed(store: Store) {
     ];
     books.forEach((b, i) => {
       store.run(
-        'INSERT INTO books VALUES (?,?,?,?,?,?,?,?)',
+        'INSERT INTO books(id,code,title,author,publisher,category,cover,description) VALUES (?,?,?,?,?,?,?,?)',
         `book-${i + 1}`,
         `S${String(i + 1).padStart(3, '0')}`,
         String(b[0]),

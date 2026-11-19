@@ -1738,6 +1738,9 @@ td b {
   margin-top: 23px;
   border-top: 1px solid #eef2f7;
 }
+.form-actions .delete-button {
+  margin-right: auto;
+}
 .form-error {
   font-size: 12px;
   color: #b91c1c;

@@ -119,7 +119,7 @@ export function createApp(options: Partial<typeof config> = {}) {
       })
       .parse(req.body);
     const u = db.get(
-      'SELECT * FROM users WHERE email=? COLLATE NOCASE OR student_code=?',
+      'SELECT * FROM users WHERE deleted_at IS NULL AND (email=? COLLATE NOCASE OR student_code=?)',
       data.identifier,
       data.identifier,
     );
@@ -205,7 +205,9 @@ export function createApp(options: Partial<typeof config> = {}) {
     const data = profileSchema
       .extend({ student_code: z.string().regex(/^[A-Za-z0-9_-]{4,24}$/), active: z.boolean() })
       .parse(req.body);
-    if (!db.get("SELECT id FROM users WHERE id=? AND role='student'", key(req)))
+    if (
+      !db.get("SELECT id FROM users WHERE id=? AND role='student' AND deleted_at IS NULL", key(req))
+    )
       fail(404, 'Không tìm thấy sinh viên.');
     db.run(
       'UPDATE users SET name=?,email=?,phone=?,birth_date=?,address=?,student_code=?,active=? WHERE id=?',
@@ -221,6 +223,10 @@ export function createApp(options: Partial<typeof config> = {}) {
     res.json(service.getUser(db, key(req)));
   });
   app.get('/api/books', (_req, res) => res.json(service.books(db)));
+  app.delete('/api/users/:id', admin, (req, res) => {
+    service.deleteUser(db, key(req));
+    res.json({ ok: true });
+  });
   const bookSchema = z.object({
     code: z.string().trim().min(1).max(30),
     title: z.string().trim().min(1).max(200),
@@ -240,6 +246,10 @@ export function createApp(options: Partial<typeof config> = {}) {
   app.patch('/api/books/:id', admin, (req, res) =>
     res.json(service.saveBook(db, key(req), bookSchema.parse(req.body))),
   );
+  app.delete('/api/books/:id', admin, (req, res) => {
+    service.deleteBook(db, key(req));
+    res.json({ ok: true });
+  });
   app.get('/api/classes', (req: AuthRequest, res) => res.json(service.classes(db, req.user)));
   const classSchema = z.object({
     code: z.string().trim().min(1).max(30),
@@ -262,7 +272,9 @@ export function createApp(options: Partial<typeof config> = {}) {
     db.transaction(() => {
       if (!db.get('SELECT id FROM classes WHERE id=?', key(req))) fail(404, 'Không tìm thấy lớp.');
       for (const uid of user_ids)
-        if (!db.get("SELECT id FROM users WHERE id=? AND role='student'", uid))
+        if (
+          !db.get("SELECT id FROM users WHERE id=? AND role='student' AND deleted_at IS NULL", uid)
+        )
           fail(400, 'Danh sách chứa tài khoản không phải sinh viên.');
       db.run('DELETE FROM enrollments WHERE class_id=?', key(req));
       for (const uid of new Set(user_ids))
@@ -374,9 +386,9 @@ export function createApp(options: Partial<typeof config> = {}) {
           .map((s: any) => ({ ...s, class_id: c.id, class_name: c.name, class_code: c.code })),
       );
     res.json({
-      books: db.get('SELECT count(*) n FROM books').n,
+      books: db.get('SELECT count(*) n FROM books WHERE deleted_at IS NULL').n,
       copies: db.get('SELECT count(*) n FROM book_copies WHERE retired=0').n,
-      users: db.get("SELECT count(*) n FROM users WHERE role='student'").n,
+      users: db.get("SELECT count(*) n FROM users WHERE role='student' AND deleted_at IS NULL").n,
       active: active.length,
       overdue: active.filter((l) => l.state === 'overdue').length,
       weekly,
@@ -405,12 +417,9 @@ export function createApp(options: Partial<typeof config> = {}) {
         .json({ message: 'Dữ liệu không hợp lệ. ' + error.issues.map((i) => i.message).join(' ') });
     if (error instanceof AppError) return res.status(error.status).json({ message: error.message });
     if (String(error?.message).includes('UNIQUE constraint'))
-      return res
-        .status(409)
-        .json({
-          message:
-            'Thông tin bị trùng (email, mã sinh viên, mã sách/lớp hoặc yêu cầu đang tồn tại).',
-        });
+      return res.status(409).json({
+        message: 'Thông tin bị trùng (email, mã sinh viên, mã sách/lớp hoặc yêu cầu đang tồn tại).',
+      });
     if (error?.type === 'entity.too.large')
       return res.status(413).json({ message: 'File hoặc dữ liệu gửi lên quá lớn.' });
     if (error instanceof SyntaxError)

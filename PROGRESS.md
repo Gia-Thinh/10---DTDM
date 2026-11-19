@@ -1,17 +1,35 @@
 # Tiến độ SmartEdu
 
-Cập nhật: 15/11/2026 — giờ Việt Nam.
+Cập nhật: 19/11/2026 — giờ Việt Nam.
 
 ## Checkpoint hiện tại
 
-- Bản demo local đã triển khai; T01–T14 hoàn thành. Không có hạng mục nghiệp vụ chính đang làm dở.
+- Bản demo local T01–T14 và D04–D06 đã hoàn thành. Đã thêm xóa người dùng/sách trong form chỉnh sửa, có xác nhận, kiểm tra quyền/phiếu mượn và giữ lịch sử. Migration 002 đã áp dụng; 13/13 API test, typecheck/lint/build và kiểm tra UI đã qua.
 - Source tại `C:\Mon_Hoc\DienToanDamMay\web\SmartEdu`; database đã tạo tại `.data/smartedu.sqlite`, ảnh tải lên tại `.data/uploads`.
-- Đã chạy frontend/API dev và bản build bằng npm start, kiểm tra trên browser. Các server do phiên này khởi động đã dừng sau QA; không có session server cần tiếp tục.
+- Ngày 19/11 đã khởi động lại frontend/API với chức năng xóa mới bằng `npm.cmd run dev`. Phiên exec hiện tại: 41504, thư mục SmartEdu, frontend 5173/API 3001. Phiên 60741 cũ đã dừng khi áp dụng migration. Giữ server chạy trong lúc người dùng test; phiên tiếp theo phải kiểm tra lại port/process trước khi chạy thêm.
 - Mở lại: đứng tại thư mục SmartEdu, chạy `npm.cmd run dev`; frontend `http://127.0.0.1:5173`, API `http://127.0.0.1:3001`. Hoặc `npm.cmd start` để dùng bản build cùng origin port 3001.
 - Tài khoản demo: xem README.md; không ghi mật khẩu/secret trong checkpoint.
-- Kết quả: setup/seed lặp, typecheck, lint, build và 7/7 API test đã qua; database integrity ok, không lỗi khóa ngoại; kiểm tra UI desktop và bản build đã thực hiện.
+- Kết quả mới nhất: typecheck, lint, build và 13/13 API test đã qua; database integrity ok, không lỗi khóa ngoại. UI đã kiểm tra nút xóa/xác nhận/Hủy ở hai form; không xóa dữ liệu demo qua UI.
 - Bước tiếp theo: người dùng chạy DEMO_GUIDE, agent sửa lỗi/phản hồi cụ thể nếu có. Công việc kiểm thử bổ sung và bảo trì không chặn demo nằm ở N01–N04 trong TODO.
 - Phần hoãn: quên mật khẩu/email/thông báo/mobile/AWS và các mục chi tiết trong docs/IMPLEMENTATION_STATUS.md. Không coi các mục hoãn là đã code.
+
+## Kiểm tra lỗi không hiển thị dữ liệu — 19/11/2026
+
+- Khi bắt đầu, cả 5173 và 3001 trả ECONNREFUSED; không có dịch vụ đang phục vụ web. Database vẫn có 1 Admin, 12 Sinh viên, 8 đầu sách và 12 lượt mượn; integrity_check=ok.
+- Khởi động lại `npm.cmd run dev`; health qua cả frontend proxy và API trả HTTP 200 với status ok/database true. Đăng nhập Admin trong browser thành công, dashboard hiển thị 8 đầu sách, 79 bản, 12 Sinh viên, 9 lượt đang mượn; số quá hạn thay đổi đúng theo ngày hiện tại.
+- Người dùng gửi ảnh lỗi đăng nhập: email đang điền khác tài khoản seed Admin. Đã hướng dẫn dùng tài khoản chính xác trong README; không thay đổi mật khẩu, quyền hoặc tạo thêm Admin.
+- Chạy lại `npm.cmd test`: 7/7 qua, dùng database test riêng. Không reset hoặc seed lại database demo.
+- Thêm `START_SMARTEDU.cmd` để mở cả frontend/API từ đúng thư mục và cập nhật README cách giữ terminal mở, kiểm tra health. Không thay đổi mã nghiệp vụ trong lượt xử lý này.
+- Phiên xử lý lỗi 60741 sau đó đã dừng để cập nhật tính năng xóa; server đang chạy bằng phiên 41504. Cần dừng phiên hiện tại khi người dùng đã test xong hoặc yêu cầu dừng; không khởi chạy thêm server cùng port.
+
+## Bổ sung xóa — 19/11/2026
+
+- Source: db/migrations/002_archive_users_books.sql; services.ts/app.ts/seed.ts; common.tsx/admin.tsx/library.tsx/styles.css; tests/deletion.test.ts.
+- Admin xóa trong form chỉnh sửa; có xác nhận riêng, lỗi inline, Hủy không gửi DELETE, thành công invalidate dữ liệu/đóng form. Xóa khỏi danh sách bằng deleted_at, không xóa vật lý lịch sử.
+- Chặn xóa Admin hoặc người dùng/sách còn phiếu mượn chưa trả; xóa người dùng hủy session/gỡ enrollments, giữ roster/attendance/audit/loans. Xóa đầu sách retired các bản và giữ lịch sử đã trả. Chặn đăng nhập/sửa/phân lớp/mượn mới với bản ghi đã xóa; chưa có khôi phục/reuse email/MSSV/mã sách.
+- Đã sao lưu database trước migration: `.data/backups/before-delete-20261119-a33d4e91`. Sau nâng cấp giữ nguyên counts: users=13, books=8, copies=79, loans=12, attendance=15; integrity_check ok/foreign_key_check rỗng. Không chạy lại seed demo hoặc xóa bản ghi demo.
+- Test mới dùng database riêng; toàn bộ npm test 13/13 qua, typecheck/lint/build exit 0. Browser kiểm tra hai nút xóa, hộp xác nhận và Hủy trở về form, console không có error. Chưa thực thi DELETE bằng browser trên dữ liệu demo; ca thành công/bị chặn đã được kiểm tra bằng API test.
+- Ảnh đã lưu: artifacts/delete-user-edit.jpg, artifacts/delete-book-edit.jpg. README, AGENTS, SCHEMA và IMPLEMENTATION_STATUS đã cập nhật quy tắc mới.
 
 ## Khi nối lại phiên làm việc
 
@@ -104,3 +122,7 @@ Nghiệp vụ demo chính đã có. Các phần kiểm thử chưa bao phủ h�
 | 15/11/2026 | UI T04–T12 | 13 màn hình + đăng ký và form phụ, SVG local, CSS theo ảnh |
 | 15/11/2026 | T13 | Typecheck/lint/build/test, browser hai vai trò, restart/bản build, integrity DB |
 | 15/11/2026 | T14 | Tài liệu bàn giao, phần hoãn, hướng AWS và checkpoint hoàn thành demo |
+| 19/11/2026 | R01–R03 | Khởi động lại server, xác nhận dữ liệu/health/login, 7/7 test qua; thêm launcher Windows và xác định email đăng nhập trong ảnh không khớp seed |
+| 19/11/2026 | D04–D06 | Thêm xóa tại form chỉnh sửa, migration 002, bảo toàn lịch sử, backup DB, 13/13 test và build/typecheck/lint qua; kiểm tra UI, server mới phiên 41504 |
+
+

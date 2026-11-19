@@ -2,6 +2,17 @@
 
 Ngày kiểm tra: 15/11/2026. Bản demo local đã có source, database và kiểm tra thực tế. Chưa triển khai hoặc kiểm thử trên AWS.
 
+Kiểm tra bổ sung 19/11/2026: database còn nguyên và integrity ok; ban đầu cả frontend/API đều chưa chạy. Đã khởi động lại, health HTTP 200, đăng nhập Admin và dashboard hiển thị dữ liệu; chạy lại 7/7 test API qua. Ảnh lỗi đăng nhập sau đó cho thấy email khác tài khoản seed, đã hướng dẫn thông tin đúng tại README. Thêm START_SMARTEDU.cmd; server hiện được giữ chạy để người dùng kiểm tra, thay cho trạng thái đã dừng của phiên bàn giao 15/11.
+
+## Bổ sung xóa người dùng và sách — 19/11/2026
+
+- Đã thêm Xóa người dùng / Xóa sách ngay trong form chỉnh sửa, nút màu đỏ phía trái footer, hộp xác nhận riêng và phản hồi lỗi. Hủy xác nhận trở về form; xóa thành công đóng form và cập nhật danh sách/thống kê.
+- API `DELETE /api/users/:id` và `DELETE /api/books/:id` chỉ dành cho Admin. Chặn tài khoản Admin, người dùng còn sách chưa trả, đầu sách còn bản đang được mượn. Lưu deleted_at/ẩn khỏi danh sách, giữ lịch sử, thu hồi session/gỡ phân lớp hiện tại của người dùng; bản sao của sách bị xóa chuyển retired.
+- Migration 002 đã áp dụng vào database local sau sao lưu tại `.data/backups/before-delete-20261119-a33d4e91`. Dữ liệu demo vẫn 13 tài khoản, 8 đầu sách, 79 bản, 12 lượt mượn và 15 bản ghi điểm danh; integrity ok, không lỗi khóa ngoại.
+- `tests/deletion.test.ts` kiểm tra xóa thành công, quyền/guard, phiên bị thu hồi, danh sách/thống kê, bảo toàn lịch sử/snapshot và không hồi sinh khi restart/seed. Toàn bộ bộ kiểm thử hiện **13/13 qua**; typecheck/lint/build qua.
+- Browser đã kiểm tra nút/hộp xác nhận và thao tác Hủy ở cả hai form. Các ca thực thi DELETE chạy trên database test riêng; không xóa người dùng hoặc sách demo đang dùng. Ảnh: artifacts/delete-user-edit.jpg và artifacts/delete-book-edit.jpg.
+- Chưa có giao diện khôi phục bản ghi đã xóa; email/MSSV/mã sách vẫn được giữ duy nhất vì gắn với lịch sử. Đây là giới hạn được ghi rõ trong README/SCHEMA.
+
 ## Nghiệp vụ đã triển khai
 
 | Chức năng | Source chính | Kết quả |

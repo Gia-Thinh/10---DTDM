@@ -15,6 +15,10 @@ npm.cmd run dev
 
 Mở **http://127.0.0.1:5173**. API tại http://127.0.0.1:3001; health check `/api/health`. Dùng cùng hostname `127.0.0.1` để cấu hình origin/cookie nhất quán. Nhấn Ctrl+C trong terminal đang chạy để dừng ứng dụng.
 
+Để mở nhanh trên Windows, nhấp đúp [START_SMARTEDU.cmd](START_SMARTEDU.cmd). File này chuyển đến đúng thư mục và chạy cả frontend lẫn API bằng `npm run dev`. **Giữ cửa sổ chạy mở trong lúc dùng web**; nếu đóng cửa sổ hoặc tắt máy, cần chạy lại trước khi mở link. Nếu đã có server chạy, dùng link hiện tại thay vì mở thêm một bản.
+
+Nếu web không vào được hoặc không tải dữ liệu: xác nhận terminal có cả dòng Vite/5173 và SmartEdu API/3001, rồi mở `http://127.0.0.1:5173/api/health` để kiểm tra. Kết quả bình thường là JSON có `status: "ok"`, `database: true`. Chỉ mở file HTML, chạy Live Server hoặc chỉ chạy `dev:web` sẽ không khởi động API. Database vẫn được lưu khi đóng server; không cần xóa hay seed lại để xử lý lỗi kết nối.
+
 Dependencies và database đã được tạo trong phiên triển khai hiện tại. Lần chạy kế tiếp chỉ cần `npm.cmd run dev`. `npm.cmd run setup` có thể chạy lại: migrations chỉ chạy phần mới, seed đã có sẽ giữ nguyên dữ liệu.
 
 ## Tài khoản demo local
@@ -35,6 +39,9 @@ Các tài khoản này chỉ dành cho dữ liệu demo local. Sinh viên có th
 - Quản lý đầu sách/bản sách/bìa, tìm/lọc/phân trang, thư viện dạng lưới cho Sinh viên.
 - Mượn/trả tại quầy, tồn kho nhất quán, sách cá nhân/lịch sử, gửi và duyệt/từ chối gia hạn.
 - Hồ sơ và trang cài đặt riêng, cập nhật avatar JPG/PNG local, dashboard tính từ dữ liệu thật.
+- Trong form Chỉnh sửa người dùng/sách có nút Xóa màu đỏ và hộp xác nhận riêng. Chỉ Admin được xóa; người dùng còn sách chưa trả hoặc đầu sách còn bản đang mượn sẽ bị chặn.
+
+Xóa sẽ gỡ khỏi danh sách quản lý/thư viện, giữ nguyên lịch sử mượn/trả và điểm danh. Người dùng bị xóa không thể đăng nhập và được gỡ khỏi phân lớp hiện tại; danh sách tham dự các buổi đã mở không bị đổi. Email/MSSV/mã sách vẫn được giữ để bảo toàn lịch sử, chưa có giao diện khôi phục hoặc tái sử dụng các mã này. Thay đổi được áp dụng bằng migration `002_archive_users_books.sql`, không cần reset database.
 
 Phần hoãn và giới hạn được liệt kê tại [IMPLEMENTATION_STATUS](docs/IMPLEMENTATION_STATUS.md). Quên mật khẩu, email, thông báo, mobile và dịch vụ AWS chưa triển khai.
 

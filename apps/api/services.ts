@@ -3,11 +3,13 @@ import { fail, id, loanState, now, safeUserFields, today } from './domain.js';
 import { config } from './config.js';
 
 export function getUser(db: Store, userId: string) {
-  return db.get(`SELECT ${safeUserFields} FROM users WHERE id=?`, userId);
+  return db.get(`SELECT ${safeUserFields} FROM users WHERE id=? AND deleted_at IS NULL`, userId);
 }
 export function users(db: Store) {
   return db
-    .all(`SELECT ${safeUserFields} FROM users WHERE role='student' ORDER BY student_code`)
+    .all(
+      `SELECT ${safeUserFields} FROM users WHERE role='student' AND deleted_at IS NULL ORDER BY student_code`,
+    )
     .map((u) => ({
       ...u,
       classes: db.all(
@@ -21,7 +23,7 @@ export function users(db: Store) {
     }));
 }
 export function books(db: Store) {
-  return db.all('SELECT * FROM books ORDER BY code').map((b) => {
+  return db.all('SELECT * FROM books WHERE deleted_at IS NULL ORDER BY code').map((b) => {
     const copies = db.all(
       `SELECT c.id,c.code,CASE WHEN l.id IS NULL THEN 1 ELSE 0 END available FROM book_copies c LEFT JOIN loans l ON l.copy_id=c.id AND l.returned_on IS NULL WHERE c.book_id=? AND c.retired=0 ORDER BY c.code`,
       b.id,
@@ -187,10 +189,42 @@ export function editAttendance(
     );
   });
 }
+export function deleteUser(db: Store, userId: string) {
+  db.transaction(() => {
+    const user = db.get('SELECT id,role FROM users WHERE id=? AND deleted_at IS NULL', userId);
+    if (!user) fail(404, 'Không tìm thấy người dùng hoặc người dùng đã được xóa.');
+    if (user.role !== 'student') fail(403, 'Không thể xóa tài khoản quản trị viên.');
+    if (db.get('SELECT id FROM loans WHERE user_id=? AND returned_on IS NULL', userId))
+      fail(409, 'Không thể xóa người dùng khi còn sách chưa trả. Vui lòng nhận trả sách trước.');
+    db.run('UPDATE users SET active=0,deleted_at=? WHERE id=?', now(), userId);
+    db.run('DELETE FROM auth_sessions WHERE user_id=?', userId);
+    db.run('DELETE FROM enrollments WHERE user_id=?', userId);
+    // Frozen session rosters, attendance, audit and loans remain intact.
+  });
+}
+export function deleteBook(db: Store, bookId: string) {
+  db.transaction(() => {
+    if (!db.get('SELECT id FROM books WHERE id=? AND deleted_at IS NULL', bookId))
+      fail(404, 'Không tìm thấy sách hoặc sách đã được xóa.');
+    if (
+      db.get(
+        `SELECT l.id FROM loans l JOIN book_copies c ON c.id=l.copy_id
+      WHERE c.book_id=? AND l.returned_on IS NULL`,
+        bookId,
+      )
+    )
+      fail(
+        409,
+        'Không thể xóa sách khi còn bản đang được mượn. Vui lòng nhận trả tất cả bản sách trước.',
+      );
+    db.run('UPDATE books SET deleted_at=? WHERE id=?', now(), bookId);
+    db.run('UPDATE book_copies SET retired=1 WHERE book_id=?', bookId);
+  });
+}
 export function saveBook(db: Store, bookId: string | null, data: any) {
   return db.transaction(() => {
     const key = bookId || id();
-    if (bookId && !db.get('SELECT id FROM books WHERE id=?', key))
+    if (bookId && !db.get('SELECT id FROM books WHERE id=? AND deleted_at IS NULL', key))
       fail(404, 'Không tìm thấy sách.');
     const values = [
       data.code,
@@ -207,7 +241,12 @@ export function saveBook(db: Store, bookId: string | null, data: any) {
         ...values,
         key,
       );
-    else db.run('INSERT INTO books VALUES (?,?,?,?,?,?,?,?)', key, ...values);
+    else
+      db.run(
+        'INSERT INTO books(id,code,title,author,publisher,category,cover,description) VALUES (?,?,?,?,?,?,?,?)',
+        key,
+        ...values,
+      );
     const copies = db.all(
       'SELECT * FROM book_copies WHERE book_id=? AND retired=0 ORDER BY code',
       key,
@@ -232,9 +271,20 @@ export function saveBook(db: Store, bookId: string | null, data: any) {
 }
 export function createLoan(db: Store, data: any) {
   return db.transaction(() => {
-    if (!db.get("SELECT id FROM users WHERE id=? AND role='student' AND active=1", data.user_id))
+    if (
+      !db.get(
+        "SELECT id FROM users WHERE id=? AND role='student' AND active=1 AND deleted_at IS NULL",
+        data.user_id,
+      )
+    )
       fail(400, 'Người mượn không phải sinh viên đang hoạt động.');
-    if (!db.get('SELECT id FROM book_copies WHERE id=? AND retired=0', data.copy_id))
+    if (
+      !db.get(
+        `SELECT c.id FROM book_copies c JOIN books b ON b.id=c.book_id
+      WHERE c.id=? AND c.retired=0 AND b.deleted_at IS NULL`,
+        data.copy_id,
+      )
+    )
       fail(404, 'Bản sách không khả dụng.');
     if (db.get('SELECT id FROM loans WHERE copy_id=? AND returned_on IS NULL', data.copy_id))
       fail(409, 'Bản sách đang được mượn. Vui lòng chọn bản khác.');

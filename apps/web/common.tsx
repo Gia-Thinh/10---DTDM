@@ -8,6 +8,7 @@ import {
   Info,
   LoaderCircle,
   Search as SearchIcon,
+  Trash2,
   X,
   type LucideIcon,
 } from 'lucide-react';
@@ -420,6 +421,64 @@ export type FieldDef = {
   max?: string | number;
   full?: boolean;
 };
+type DeleteConfig = { label: string; description: string; onConfirm: () => Promise<unknown> };
+export function DeleteConfirmation({
+  title,
+  description,
+  onConfirm,
+  onCancel,
+  onDeleted,
+}: {
+  title: string;
+  description: string;
+  onConfirm: () => Promise<unknown>;
+  onCancel: () => void;
+  onDeleted: () => void;
+}) {
+  const { run, pending } = useAction();
+  const [error, setError] = useState('');
+  return (
+    <Modal
+      title={title}
+      onClose={() => {
+        if (!pending) onCancel();
+      }}
+    >
+      <p>{description}</p>
+      <Notice>Lịch sử mượn/trả và điểm danh đã có vẫn được giữ lại.</Notice>
+      {error && (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      )}
+      <div className="form-actions">
+        <button type="button" className="btn secondary" disabled={pending} onClick={onCancel}>
+          Hủy
+        </button>
+        <button
+          type="button"
+          className="btn danger"
+          disabled={pending}
+          onClick={async () => {
+            setError('');
+            const ok = await run(async () => {
+              try {
+                return await onConfirm();
+              } catch (err) {
+                setError((err as Error).message);
+                throw err;
+              }
+            }, 'Đã xóa khỏi danh sách quản lý.');
+            if (ok) onDeleted();
+          }}
+        >
+          <Trash2 size={16} />
+          {pending ? 'Đang xóa…' : 'Xác nhận xóa'}
+        </button>
+      </div>
+    </Modal>
+  );
+}
 export function EntityForm({
   title,
   fields,
@@ -427,6 +486,7 @@ export function EntityForm({
   onClose,
   onSave,
   children,
+  deletion,
 }: {
   title: string;
   fields: FieldDef[];
@@ -434,10 +494,22 @@ export function EntityForm({
   onClose: () => void;
   onSave: (d: any) => Promise<unknown>;
   children?: ReactNode;
+  deletion?: DeleteConfig;
 }) {
   const [values, setValues] = useState<any>(initial);
   const [error, setError] = useState('');
   const { run, pending } = useAction();
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  if (confirmDelete && deletion)
+    return (
+      <DeleteConfirmation
+        title={'Xác nhận ' + deletion.label.toLowerCase()}
+        description={deletion.description}
+        onConfirm={deletion.onConfirm}
+        onCancel={() => setConfirmDelete(false)}
+        onDeleted={onClose}
+      />
+    );
   return (
     <Modal title={title} onClose={onClose} wide>
       <form
@@ -502,6 +574,17 @@ export function EntityForm({
           </p>
         )}
         <div className="form-actions">
+          {deletion && (
+            <button
+              type="button"
+              className="btn danger delete-button"
+              disabled={pending}
+              onClick={() => setConfirmDelete(true)}
+            >
+              <Trash2 size={16} />
+              {deletion.label}
+            </button>
+          )}
           <button type="button" className="btn secondary" disabled={pending} onClick={onClose}>
             Hủy
           </button>

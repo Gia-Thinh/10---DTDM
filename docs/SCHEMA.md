@@ -2,6 +2,8 @@
 
 Schema nguồn: `db/migrations/001_initial.sql`. Migrations được ghi vào `schema_migrations`; seed một lần được ghi trong `seed_runs`.
 
+Migration `002_archive_users_books.sql` thêm `deleted_at` nullable vào users/books. Các bản ghi cũ giữ nguyên; NULL là chưa xóa. Xóa người dùng/sách chỉ ghi thời điểm xóa, không xóa vật lý các bản ghi đang được lịch sử tham chiếu.
+
 ```mermaid
 erDiagram
   users ||--o{ auth_sessions : authenticates
@@ -34,6 +36,8 @@ erDiagram
 Nghiệp vụ cập nhật quan trọng dùng `BEGIN IMMEDIATE`/COMMIT/ROLLBACK. SQLite bật foreign_keys, WAL và busy_timeout. Server kiểm tra lại dữ liệu trong transaction, không chỉ dựa trên trạng thái nút ở frontend.
 
 ## Các quyết định triển khai
+
+- Xóa chỉ dành cho Admin và dùng transaction: chặn người dùng còn lượt mượn chưa trả, chặn đầu sách còn bản đang được mượn và không cho xóa Admin. Xóa người dùng đặt active=0, hủy auth_sessions, gỡ enrollments; giữ nguyên session_roster/attendance/audit/loans. Xóa sách đánh dấu deleted_at và retired mọi bản sao; giữ tên sách và phiếu đã trả để hiển thị lịch sử. Danh sách/đăng nhập/phân lớp/mượn mới không nhận bản ghi đã xóa; thống kê đếm bản ghi chưa xóa. Không cho PATCH hồi sinh bản ghi đã xóa; email/MSSV/mã sách giữ unique kể cả sau xóa. Chưa có API/UI khôi phục.
 
 - Buổi chưa mở dùng sĩ số phân lớp hiện tại; buổi đã mở/đóng dùng snapshot. Sinh viên được thêm sau khi mở không thuộc snapshot của buổi cũ; gỡ phân lớp không xóa lịch sử, nhưng người bị gỡ không truy cập buổi qua API cá nhân nữa.
 - Điểm danh do Sinh viên tạo lấy tài khoản từ session và thời gian server. Request lặp khi đã điểm danh trả lại cùng kết quả; khi Admin đã đóng, request mới bị từ chối.

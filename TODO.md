@@ -1,6 +1,6 @@
 # Công việc SmartEdu
 
-Cập nhật: 15/11/2026. Đọc [AGENTS.md](AGENTS.md) và [PROGRESS.md](PROGRESS.md) trước khi tiếp tục.
+Cập nhật: 19/11/2026. Đọc [AGENTS.md](AGENTS.md) và [PROGRESS.md](PROGRESS.md) trước khi tiếp tục.
 
 `[x]` nghĩa là đã hoàn thành và có kết quả thực tế; `[ ]` nghĩa là chưa hoàn thành. Công việc đang dở và phần đã làm của nó phải ghi trong PROGRESS. Chỉ đánh dấu xong sau khi kiểm tra tương ứng; không coi việc tạo file khung hoặc nút giao diện là hoàn thành nghiệp vụ.
 
@@ -53,9 +53,20 @@ Các mục này là danh sách để tham khảo khi mở rộng, không phải 
 
 ## Tiếp tục sau bàn giao
 
+- [x] R01 — Kiểm tra lỗi không hiển thị dữ liệu ngày 19/11: tại lúc kiểm tra cả 5173/3001 đều không chạy; database còn dữ liệu, integrity ok. Khởi động lại hai dịch vụ và xác nhận dashboard hiển thị 8 đầu sách/79 bản/12 Sinh viên/9 lượt mượn đang hoạt động.
+- [x] R02 — Thêm START_SMARTEDU.cmd và hướng dẫn giữ terminal mở, phân biệt frontend/API, kiểm tra health; không reset database.
+- [x] R03 — Chạy lại 7/7 kiểm thử API, đăng nhập Admin và xác nhận dữ liệu trong browser; đối chiếu ảnh lỗi mới và hướng dẫn tài khoản seed đúng. Giữ server hiện tại để người dùng test.
+
 - [ ] N01 — Người dùng chạy kịch bản docs/DEMO_GUIDE.md, ghi lại lỗi hoặc thay đổi mong muốn; agent sửa theo thông tin thực tế khi được yêu cầu.
 - [ ] N02 — Kiểm tra bổ sung thao tác upload JPG/PNG hợp lệ qua trình duyệt và các tổ hợp form chưa nằm trong smoke test hiện tại; đây là phần kiểm thử bổ sung, code upload đã có.
 - [ ] N03 — Nâng đồng bộ ESLint/toolchain lên dòng được hỗ trợ khi bảo trì dependencies; lint hiện tại đã qua nhưng npm có cảnh báo ESLint 9 hết hỗ trợ.
 - [ ] N04 — Nếu cần mở rộng QA, thêm browser E2E/visual regression và kiểm thử tải; chưa có yêu cầu kiểm thử production.
 
 N01–N04 ghi nhận việc tiếp tục và giới hạn sau bàn giao, không thay đổi phạm vi tính năng demo đã chốt. B01–B08 vẫn chủ động hoãn.
+
+## Bổ sung xóa trong cửa sổ chỉnh sửa — 19/11/2026
+
+- [x] D04 — Backend/migration xóa người dùng và đầu sách khỏi danh sách, giữ lịch sử; chặn sách đang mượn, phân quyền Admin và hủy phiên người dùng bị xóa.
+- [x] D05 — Nút Xóa trong form chỉnh sửa người dùng/sách, xác nhận riêng, thông báo lỗi và đồng bộ danh sách/thống kê.
+- [x] D06 — Kiểm thử quyền/guard/lịch sử/persistence: 13/13 API test qua trên DB riêng; build/typecheck/lint qua; kiểm tra UI nút/xác nhận/Hủy, giữ nguyên dữ liệu demo và cập nhật tài liệu.
+
