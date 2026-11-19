@@ -1,117 +1,275 @@
-# SmartEdu
+# 🎓 SmartEdu – Hệ thống Điểm danh & Quản lý Thư viện Thông minh
 
-Website demo quản lý thư viện và điểm danh lớp học, giao diện tiếng Việt theo 13 ảnh desktop. Frontend, API và SQLite chạy hoàn toàn local. Source mới trong thư mục này; chưa triển khai AWS.
+> Nền tảng web chạy trên **AWS (serverless)** giúp nhà trường điểm danh học sinh/sinh viên bằng **QR động** và **nhận diện khuôn mặt**, đồng thời quản lý **mượn – trả sách** thư viện tự động.
 
-## Chạy nhanh trên Windows
+![AWS](https://img.shields.io/badge/Cloud-AWS-orange)
+![Serverless](https://img.shields.io/badge/Architecture-Serverless-blue)
+![License](https://img.shields.io/badge/License-MIT-green)
 
-Cần Node.js **24 trở lên** và npm. Đã kiểm tra với Node 24.15.0/npm 11.12.1. Không cần cài server database hoặc Docker.
+---
 
-```powershell
-cd C:\Mon_Hoc\DienToanDamMay\web\SmartEdu
-npm.cmd install
-npm.cmd run setup
-npm.cmd run dev
+## 📌 Mục lục
+1. [Giới thiệu](#-giới-thiệu)
+2. [Tính năng](#-tính-năng)
+3. [Kiến trúc hệ thống](#-kiến-trúc-hệ-thống)
+4. [Công nghệ sử dụng](#-công-nghệ-sử-dụng)
+5. [Cấu trúc repository](#-cấu-trúc-repository)
+6. [Thiết kế cơ sở dữ liệu](#-thiết-kế-cơ-sở-dữ-liệu)
+7. [Hướng dẫn cài đặt & triển khai](#-hướng-dẫn-cài-đặt--triển-khai)
+8. [CI/CD](#-cicd)
+9. [Bảo mật & quyền riêng tư](#-bảo-mật--quyền-riêng-tư)
+10. [Phân công nhóm](#-phân-công-nhóm)
+11. [Lộ trình 8 tuần](#-lộ-trình-8-tuần)
+12. [Chi phí ước tính](#-chi-phí-ước-tính)
+13. [Đóng góp](#-đóng-góp)
+
+---
+
+## 📖 Giới thiệu
+
+Các trường học thường điểm danh thủ công (tốn thời gian, dễ điểm danh hộ) và quản lý thư viện bằng sổ sách hoặc phần mềm rời rạc. **SmartEdu** gộp hai nghiệp vụ vào một hệ thống trên đám mây:
+
+- Điểm danh nhanh, khó gian lận, có báo cáo chuyên cần theo thời gian thực.
+- Mượn/trả sách bằng mã QR/barcode, tự tính phạt, nhắc hạn trả qua email.
+- Tự động mở rộng theo số người dùng, chi phí theo mức sử dụng thực tế.
+
+**Đối tượng sử dụng:** Học sinh/Sinh viên · Giảng viên/Giáo viên · Thủ thư · Quản trị viên.
+
+---
+
+## ✨ Tính năng
+
+### Điểm danh
+- Giảng viên mở buổi học và hiển thị **QR động** (làm mới mỗi 30 giây).
+- Sinh viên **quét QR** hoặc **chụp ảnh khuôn mặt** để điểm danh.
+- Tự phân loại: đúng giờ / trễ / vắng; cho phép giảng viên sửa thủ công.
+- Chống gian lận: token có hạn, giới hạn thời gian buổi học, kiểm tra thiết bị/IP.
+
+### Thư viện
+- Quản lý đầu sách, bản sao, tìm kiếm theo tên/tác giả/thể loại.
+- Mượn – trả – gia hạn bằng quét mã; giới hạn 5 sách / 14 ngày / gia hạn 1 lần.
+- Tính phạt quá hạn, đặt trước sách, in mã QR/barcode cho từng bản sao.
+
+### Thông minh & Báo cáo
+- Nhận diện khuôn mặt bằng **Amazon Rekognition**.
+- Gợi ý sách theo lịch sử mượn.
+- Email nhắc hạn trả sách, cảnh báo sinh viên vắng quá 20% số buổi.
+- Dashboard chuyên cần và thống kê thư viện; xuất **Excel/PDF**.
+
+---
+
+## 🏗 Kiến trúc hệ thống
+
+```
+Người dùng ──► Route 53 ──► CloudFront (CDN + HTTPS + WAF)
+                               │
+              ┌────────────────┴───────────────┐
+              ▼                                ▼
+     S3 (React SPA)                  API Gateway (REST)
+                                        │  ▲ xác thực JWT
+                                        │  └── Cognito User Pool
+                                        ▼
+                Lambda: auth-users │ attendance │ library │ reports
+                     │         │          │            │
+                     ▼         ▼          ▼            ▼
+              RDS PostgreSQL  S3 (ảnh)  Rekognition  SES / SNS
+                     ▲
+   EventBridge (cron hằng ngày: quét sách quá hạn, báo vắng) ──► Lambda
+
+ Giám sát: CloudWatch + X-Ray     Bảo mật: IAM · Secrets Manager · KMS
+ CI/CD: GitHub Actions ──► AWS SAM / Terraform ──► AWS
 ```
 
-Mở **http://127.0.0.1:5173**. API tại http://127.0.0.1:3001; health check `/api/health`. Dùng cùng hostname `127.0.0.1` để cấu hình origin/cookie nhất quán. Nhấn Ctrl+C trong terminal đang chạy để dừng ứng dụng.
+**Vì sao chọn mô hình này?**
+- **Serverless:** không phải quản trị máy chủ, tự scale khi nhiều sinh viên quét cùng lúc.
+- **PostgreSQL:** dữ liệu quan hệ rõ ràng (sinh viên – lớp – buổi học – sách – phiếu mượn).
+- **Cognito:** có sẵn đăng ký/đăng nhập, phân quyền theo group.
 
-Để mở nhanh trên Windows, nhấp đúp [START_SMARTEDU.cmd](START_SMARTEDU.cmd). File này chuyển đến đúng thư mục và chạy cả frontend lẫn API bằng `npm run dev`. **Giữ cửa sổ chạy mở trong lúc dùng web**; nếu đóng cửa sổ hoặc tắt máy, cần chạy lại trước khi mở link. Nếu đã có server chạy, dùng link hiện tại thay vì mở thêm một bản.
+---
 
-Nếu web không vào được hoặc không tải dữ liệu: xác nhận terminal có cả dòng Vite/5173 và SmartEdu API/3001, rồi mở `http://127.0.0.1:5173/api/health` để kiểm tra. Kết quả bình thường là JSON có `status: "ok"`, `database: true`. Chỉ mở file HTML, chạy Live Server hoặc chỉ chạy `dev:web` sẽ không khởi động API. Database vẫn được lưu khi đóng server; không cần xóa hay seed lại để xử lý lỗi kết nối.
+## 🧰 Công nghệ sử dụng
 
-Dependencies và database đã được tạo trong phiên triển khai hiện tại. Lần chạy kế tiếp chỉ cần `npm.cmd run dev`. `npm.cmd run setup` có thể chạy lại: migrations chỉ chạy phần mới, seed đã có sẽ giữ nguyên dữ liệu.
+| Lớp | Công nghệ |
+|---|---|
+| Frontend | React + Vite + TypeScript, TailwindCSS, React Query, `html5-qrcode` |
+| Backend | AWS Lambda (Node.js/Python), API Gateway |
+| Xác thực | Amazon Cognito (4 group: `student`, `teacher`, `librarian`, `admin`) |
+| CSDL | Amazon RDS PostgreSQL (hoặc Aurora Serverless v2) |
+| Lưu trữ | Amazon S3 |
+| AI | Amazon Rekognition |
+| Thông báo | Amazon SES / SNS |
+| Lập lịch | Amazon EventBridge |
+| Hạ tầng | AWS SAM hoặc Terraform |
+| CI/CD | GitHub Actions (OIDC) |
+| Giám sát | CloudWatch, X-Ray |
 
-## Tài khoản demo local
+> Dùng Azure? Tương ứng: Static Web Apps, Functions, Entra External ID, Azure Database for PostgreSQL, Azure AI Face, Communication Services, Logic Apps, Azure Monitor.
 
-| Vai trò | Email hoặc mã sinh viên | Mật khẩu |
-| --- | --- | --- |
-| Admin | `admin@smartedu.local` | `SmartEdu@123` |
-| Nguyễn Minh Anh | `minhanh@example.com` hoặc `2251120001` | `SmartEdu@123` |
-| Trần Hoàng Nam | `hoangnam@example.com` hoặc `2251120002` | `SmartEdu@123` |
+---
 
-Các tài khoản này chỉ dành cho dữ liệu demo local. Sinh viên có thể tự đăng ký; backend luôn gán quyền Sinh viên, chưa tự thuộc lớp nào. Tạo Admin ban đầu bằng seed trong `db/seed.ts`; chưa có trang cấp quyền Admin. Khi chuyển production, thay quy trình cấp tài khoản và không chạy seed demo.
+## 📁 Cấu trúc repository
 
-## Đã có
-
-- Đăng ký, đăng nhập, ghi nhớ đăng nhập, đăng xuất, session lưu database và phân quyền API/route.
-- Quản lý người dùng, lớp và phân lớp nhiều–nhiều; sĩ số thực tế và danh sách tham dự chốt theo buổi.
-- Tạo buổi, mở/đóng, Sinh viên điểm danh một lần, Admin sửa kết quả có audit; dữ liệu cập nhật định kỳ và sau thao tác.
-- Quản lý đầu sách/bản sách/bìa, tìm/lọc/phân trang, thư viện dạng lưới cho Sinh viên.
-- Mượn/trả tại quầy, tồn kho nhất quán, sách cá nhân/lịch sử, gửi và duyệt/từ chối gia hạn.
-- Hồ sơ và trang cài đặt riêng, cập nhật avatar JPG/PNG local, dashboard tính từ dữ liệu thật.
-- Trong form Chỉnh sửa người dùng/sách có nút Xóa màu đỏ và hộp xác nhận riêng. Chỉ Admin được xóa; người dùng còn sách chưa trả hoặc đầu sách còn bản đang mượn sẽ bị chặn.
-
-Xóa sẽ gỡ khỏi danh sách quản lý/thư viện, giữ nguyên lịch sử mượn/trả và điểm danh. Người dùng bị xóa không thể đăng nhập và được gỡ khỏi phân lớp hiện tại; danh sách tham dự các buổi đã mở không bị đổi. Email/MSSV/mã sách vẫn được giữ để bảo toàn lịch sử, chưa có giao diện khôi phục hoặc tái sử dụng các mã này. Thay đổi được áp dụng bằng migration `002_archive_users_books.sql`, không cần reset database.
-
-Phần hoãn và giới hạn được liệt kê tại [IMPLEMENTATION_STATUS](docs/IMPLEMENTATION_STATUS.md). Quên mật khẩu, email, thông báo, mobile và dịch vụ AWS chưa triển khai.
-
-## Cấu hình
-
-Ứng dụng chạy với giá trị mặc định ngay khi chưa có `.env`. Khi cần tùy chỉnh, sao chép `.env.example` thành `.env` và chỉnh các biến. Không ghi đè `.env` đang có.
-
-| Biến | Mặc định | Ý nghĩa |
-| --- | --- | --- |
-| `HOST` / `PORT` | `127.0.0.1` / `3001` | API và server phục vụ bản build |
-| `APP_ORIGIN` | `http://127.0.0.1:5173` | Origin frontend được cho phép gửi thay đổi |
-| `DATABASE_PATH` | `.data/smartedu.sqlite` | Đường dẫn file SQLite, tính từ thư mục dự án |
-| `UPLOAD_DIR` | `.data/uploads` | Ảnh đại diện/bìa tải lên |
-| `COOKIE_SECURE` | `false` | Local HTTP; phải dùng `true` khi cấu hình HTTPS trên cloud |
-| `NEAR_DUE_DAYS` | `3` | Ngưỡng gần hạn; ngày đến hạn vẫn chưa quá hạn |
-| `VITE_API_BASE` | `/api` | Địa chỉ API của frontend, áp dụng khi dev/build |
-| `API_PROXY_TARGET` | `http://127.0.0.1:3001` | Đích proxy API/uploads khi chạy Vite |
-
-Vite cố định port 5173 và báo lỗi nếu port đã dùng. Nếu đổi port API, đổi cả `API_PROXY_TARGET`. Biến `VITE_*` được nhúng lúc build; không đặt secret trong chúng. Backend tự đọc `.env` khi khởi động; đổi cấu hình cần khởi động lại.
-
-## Lệnh phát triển và kiểm tra
-
-| Lệnh | Tác dụng |
-| --- | --- |
-| `npm.cmd run setup` | Migrate và seed database |
-| `npm.cmd run db:migrate` | Chạy migrations chưa áp dụng |
-| `npm.cmd run db:seed` | Tạo dữ liệu mẫu một lần, không ghi đè |
-| `npm.cmd run dev` | Chạy API 3001 và frontend 5173 cùng lúc |
-| `npm.cmd run dev:api` | API có theo dõi thay đổi source; dùng riêng khi cần |
-| `npm.cmd run dev:web` | Chạy riêng Vite; dùng cùng dev:api ở terminal khác |
-| `npm.cmd run typecheck` | Kiểm tra TypeScript frontend/backend/tests |
-| `npm.cmd run lint` | ESLint |
-| `npm.cmd test` | Kiểm thử HTTP API với database riêng trong `.test-data` |
-| `npm.cmd run format` | Định dạng source bằng Prettier |
-| `npm.cmd run build` | Biên dịch API và build frontend |
-| `npm.cmd start` | Phục vụ bản build và API cùng tại http://127.0.0.1:3001 |
-
-Chạy `npm.cmd run build` trước `npm.cmd start`. Dừng dev API trước khi start bản build để tránh trùng port 3001. Khi dùng launcher `dev`, frontend có HMR; thay đổi backend cần dừng/chạy lại, hoặc dùng `dev:api` và `dev:web` ở hai terminal. Tests cần quyền kết nối HTTP loopback; lỗi EACCES trong sandbox không phải kết quả kiểm tra nghiệp vụ.
-
-## Dữ liệu demo và lưu bền vững
-
-Seed ban đầu gồm 1 Admin, 12 Sinh viên, 3 lớp, 3 buổi có trạng thái khác nhau, 8 đầu sách/79 bản, 12 lượt mượn (9 đang mượn, 3 đã trả), 1 yêu cầu gia hạn chờ duyệt. Số liệu UI được tính thật và có thể thay đổi khi thao tác. Ngày của seed được tính tương đối theo ngày tạo lần đầu.
-
-Minh Anh đã được điểm danh buổi CNTT01/Buổi 03 trong quá trình kiểm tra trình duyệt; tại thời điểm bàn giao buổi này có 9/12 người đã điểm danh. Để demo lại một lần điểm danh mới, tạo buổi mới theo [DEMO_GUIDE](docs/DEMO_GUIDE.md), hoặc dùng sinh viên chưa điểm danh. Seed lại không xóa kết quả này.
-
-File database cùng WAL/SHM (khi có) và uploads nằm trong `.data`, được gitignore. Khi sao lưu thủ công, dừng server rồi sao chép cả `.data`; khi server đã dừng đúng, SQLite đóng/WAL được xử lý. Chưa có công cụ backup tự động.
-
-Muốn một bộ demo mới theo ngày hiện tại mà vẫn giữ database cũ, dừng server và dùng một tên file database **chưa tồn tại**, ví dụ trong PowerShell mới:
-
-```powershell
-$env:DATABASE_PATH = '.data/demo-moi.sqlite'
-npm.cmd run setup
-npm.cmd run dev
+```
+smartedu/
+├── infra/                # IaC: SAM/Terraform (VPC, RDS, Cognito, API, S3, CloudFront)
+├── backend/
+│   ├── auth-users/       # Người dùng, lớp, môn học
+│   ├── attendance/       # Buổi học, QR, nhận diện khuôn mặt
+│   ├── library/          # Sách, mượn/trả, phạt, đặt trước
+│   ├── reports/          # Báo cáo, xuất Excel/PDF
+│   └── shared/           # Thư viện dùng chung (DB, auth, logger)
+├── database/
+│   ├── migrations/       # Migration (Prisma/Flyway/Alembic)
+│   └── seed/             # Dữ liệu mẫu (~200 đầu sách)
+├── frontend/             # React SPA
+├── tests/                # Unit, API (Postman/Newman), E2E (Playwright), tải (k6)
+├── docs/                 # Kiến trúc, OpenAPI, báo cáo bảo mật, slide
+└── .github/workflows/    # Pipeline CI/CD
 ```
 
-Không có lệnh tự động xóa/reset database. Chưa nên xóa `.data` nếu còn dữ liệu muốn giữ.
+---
 
-## Cấu trúc source
+## 🗄 Thiết kế cơ sở dữ liệu
 
-```text
-apps/api/           config, HTTP routes/auth, domain, services, database, storage
-apps/web/           API client, components, router, pages, CSS
-db/migrations/      schema SQL có phiên bản
-db/seed.ts          dữ liệu demo tái chạy an toàn
-public/assets/     logo, avatar và 8 bìa SVG tự tạo
-tests/             kiểm thử API/transaction/phân quyền/lưu bền vững
-scripts/           launcher phát triển
-docs/              hướng dẫn demo, schema, AWS, tình trạng triển khai
-dist/              kết quả build (tự tạo, không commit)
-.data/             database và uploads local (không commit)
+| Nhóm | Bảng |
+|---|---|
+| Người dùng | `users` (cognito_sub, role, mã SV, face_id) |
+| Học vụ | `courses`, `classes`, `enrollments` |
+| Điểm danh | `sessions` (qr_secret, thời gian), `attendance` (phương thức qr/face, trạng thái present/late/absent) |
+| Thư viện | `books`, `book_copies`, `loans`, `fines`, `reservations` |
+| Hệ thống | `notifications_log` |
+
+Sơ đồ ERD chi tiết: xem `docs/erd.png`.
+
+---
+
+## 🚀 Hướng dẫn cài đặt & triển khai
+
+### Yêu cầu
+- Tài khoản AWS (đã bật MFA, đặt **Budget Alert**)
+- AWS CLI v2, AWS SAM CLI (hoặc Terraform), Node.js ≥ 20, Git
+
+### Các bước
+
+```bash
+# 1. Clone dự án
+git clone https://github.com/<your-org>/smartedu.git
+cd smartedu
+
+# 2. Đăng nhập AWS
+aws configure sso
+
+# 3. Triển khai hạ tầng + backend (môi trường dev)
+cd infra
+sam build
+sam deploy --guided --stack-name smartedu-dev
+
+# 4. Tạo CSDL (chạy qua Lambda hoặc SSM Session Manager, không mở public RDS)
+cd ../database
+npx prisma migrate deploy
+npm run seed
+
+# 5. Tạo Rekognition Collection
+aws rekognition create-collection --collection-id smartedu-faces
+
+# 6. Build & đưa frontend lên S3 + CloudFront
+cd ../frontend
+cp .env.example .env        # điền API URL, Cognito User Pool ID, Client ID
+npm ci && npm run build
+aws s3 sync dist/ s3://smartedu-dev-web --delete
+aws cloudfront create-invalidation --distribution-id <ID> --paths "/*"
 ```
 
-Đọc [SCHEMA](docs/SCHEMA.md), [AWS_MIGRATION](docs/AWS_MIGRATION.md) và [IMPLEMENTATION_STATUS](docs/IMPLEMENTATION_STATUS.md) để tiếp tục mở rộng. Khi nối lại một phiên làm việc, đọc AGENTS, PROGRESS và TODO trước; cập nhật checkpoint sau mỗi phần hoàn thành.
+### Chạy thử ở máy local
+
+```bash
+cd frontend && npm run dev          # giao diện
+sam local start-api                 # API cục bộ
+```
+
+### Checklist trước khi go-live
+- [ ] HTTPS hoạt động, WAF bật
+- [ ] RDS trong private subnet, bật backup tự động
+- [ ] Không còn secret trong code
+- [ ] CloudWatch Alarm gửi email cho cả nhóm
+- [ ] Đã kiểm thử tải 200 người dùng đồng thời
+- [ ] Có màn hình đồng ý sử dụng dữ liệu khuôn mặt
+- [ ] Đã xoá tài nguyên thừa để tránh phát sinh phí
+
+---
+
+## 🔄 CI/CD
+
+| Sự kiện | Hành động |
+|---|---|
+| Pull Request → `develop` | Lint → unit test → `sam validate` |
+| Merge vào `develop` | Tự động deploy môi trường **dev** |
+| Merge vào `main` (được duyệt) | Deploy môi trường **prod** |
+
+Pipeline dùng **OIDC** để GitHub Actions nhận quyền AWS, không lưu access key trong repo.
+
+**Quy ước nhánh:** `main` (production) · `develop` · `feature/<tên-tính-năng>`. Mọi Pull Request cần ít nhất 1 người review.
+
+---
+
+## 🔐 Bảo mật & quyền riêng tư
+
+- Phân quyền tối thiểu (least privilege) bằng IAM; mật khẩu DB lưu trong Secrets Manager.
+- Mã hoá dữ liệu nghỉ (S3, RDS) bằng KMS; truyền tải qua HTTPS.
+- WAF giới hạn tần suất truy cập, rà soát theo OWASP Top 10.
+- **Dữ liệu khuôn mặt là dữ liệu cá nhân nhạy cảm:** người dùng phải đồng ý trước khi đăng ký, và có quyền yêu cầu xoá dữ liệu.
+- Luôn có phương án điểm danh thủ công khi nhận diện thất bại.
+
+---
+
+## 👥 Phân công nhóm
+
+| Thành viên | Vai trò | Phụ trách chính |
+|---|---|---|
+| TV1 – *(tên)* | Cloud Architect / DevOps (Trưởng nhóm) | AWS account, IaC, mạng, CI/CD, CloudFront/Route 53, giám sát |
+| TV2 – *(tên)* | Backend A | Cognito, API người dùng/lớp, điểm danh QR, nhận diện khuôn mặt, chống gian lận |
+| TV3 – *(tên)* | Backend B + CSDL | ERD, migration, API sách, mượn/trả, phạt, đặt trước, gợi ý sách |
+| TV4 – *(tên)* | Frontend | React SPA cho 4 vai trò, quét QR/camera, dashboard, responsive |
+| TV5 – *(tên)* | Báo cáo, QA, Bảo mật, Tài liệu | SES/EventBridge, báo cáo & xuất file, kiểm thử, rà soát bảo mật, slide/video demo |
+
+---
+
+## 🗓 Lộ trình 8 tuần
+
+| Tuần | Mục tiêu |
+|---|---|
+| 1 | Phân tích yêu cầu, ERD, wireframe, setup AWS + repo |
+| 2 | Hạ tầng dev (VPC, RDS, Cognito, S3), đăng nhập, API sách + seed |
+| 3 | API Gateway, CI/CD backend, QR điểm danh, mượn/trả, UI sinh viên |
+| 4 | Rekognition, phạt/gia hạn/đặt trước, CloudFront + CI/CD frontend, email nhắc hạn |
+| 5 | Monitoring, WAF, chống gian lận, gợi ý sách, UI thủ thư/admin, API báo cáo |
+| 6 | Môi trường prod, domain + HTTPS, dashboard, kiểm thử E2E + tải |
+| 7 | Tối ưu chi phí, backup, rà soát bảo mật, hoàn thiện UI/UX |
+| 8 | Chốt triển khai production, tài liệu, slide, video demo |
+
+---
+
+## 💰 Chi phí ước tính
+
+Với quy mô demo (vài trăm người dùng), Lambda, API Gateway, S3, CloudFront, Cognito và SES gần như nằm trong free tier. Khoản chi chính là **RDS** (~15–30 USD/tháng nếu chạy liên tục) và **Rekognition** (theo số ảnh). Giá và free tier có thể thay đổi, hãy kiểm tra bảng giá AWS hiện hành.
+
+**Mẹo tiết kiệm:** tắt RDS ngoài giờ làm việc, dùng Aurora Serverless v2, gắn tag cho mọi tài nguyên, đặt Budget Alert.
+
+---
+
+## 🤝 Đóng góp
+
+1. Tạo nhánh: `git checkout -b feature/ten-tinh-nang`
+2. Commit theo chuẩn: `feat: ...`, `fix: ...`, `docs: ...`
+3. Push và tạo Pull Request vào `develop`
+4. Chờ review và CI chạy xanh trước khi merge
+
+---
+
+## 📄 Giấy phép
+
+Phát hành theo giấy phép **MIT**. Xem file `LICENSE`.
+
+---
+
+<p align="center">Được thực hiện bởi nhóm SmartEdu · Đề tài Điện toán đám mây</p>

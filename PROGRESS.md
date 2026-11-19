@@ -2,13 +2,32 @@
 
 Cập nhật: 19/11/2026 — giờ Việt Nam.
 
+## G02 — Giữ README GitHub và cập nhật mã nguồn local
+
+- Yêu cầu ngày 19/11/2026: giữ nguyên README trên GitHub, giữ các thay đổi mới nhất trên máy khi gộp `origin/main` vào `main`.
+- README.md lấy nguyên blob từ commit GitHub `9c5b3b8`; hướng dẫn local mới nhất từ README ở local `22c5bc3` được lưu tại LOCAL_SETUP.md. Giữ tiến độ 13/13 test và chức năng xóa người dùng/sách của bản local.
+- Đã sao lưu các file tài liệu trước khi xử lý tại `.data/backups/git-merge-2026-11-19T15-14-54-542Z`; thư mục này được Git bỏ qua.
+- Kiểm tra đạt: không còn file xung đột hoặc dấu xung đột trong Markdown; blob README khớp MERGE_HEAD, blob LOCAL_SETUP khớp README của HEAD local; chỉ bảy file tài liệu thay đổi so với local. Mã nguồn ứng dụng và .gitignore giữ nguyên; `git diff --cached --check` qua, dữ liệu runtime không được track.
+- Gộp thay đổi bằng merge commit tại máy; chưa push lên GitHub. Bước tiếp theo G03: `git push -u origin main` khi người dùng thực hiện hoặc yêu cầu, rồi kiểm tra commit trên GitHub. Không chạy lại test ứng dụng trong tác vụ này vì không thay đổi mã nguồn.
+
+## G01 — Đưa mã nguồn lên GitHub
+
+- Yêu cầu ngày 15/11/2026: làm trên nhánh `Web` trước, giữ nguyên `README.md` từ GitHub và dùng `.gitignore` của SmartEdu local.
+- Đã gộp hai lịch sử độc lập: local `edc4cd5` và GitHub main `a46e832`, tạo merge commit `48ca33c` trên Web. Merge trên main đã hủy; main local vẫn ở `edc4cd5`.
+- Hướng dẫn chạy local và tài khoản demo được giữ tại `LOCAL_SETUP.md`; README gốc của GitHub mô tả định hướng cloud, không phải trạng thái triển khai hiện tại.
+- File thay đổi: README.md, LOCAL_SETUP.md, AGENTS.md, PROGRESS.md, TODO.md, docs/DEMO_GUIDE.md và docs/IMPLEMENTATION_STATUS.md. Giữ nguyên .gitignore local và mã nguồn ứng dụng.
+- Đã push Web lên `https://github.com/Gia-Thinh/10---DTDM`; `git ls-remote` xác nhận Web ở `48ca33c`, main vẫn `a46e832`, BE và FE vẫn `d1a581c`. Web đã theo dõi origin/Web.
+- Kiểm tra đạt: không còn xung đột; README khớp blob origin/main; gitignore khớp bản local; LOCAL_SETUP khớp README local ban đầu; mã nguồn ứng dụng không thay đổi; `git diff --check` đạt; node_modules/dist/.env/.data/.test-data/artifacts/log được bỏ qua và không có trong file đã track.
+- G01 hoàn thành. Bước tiếp theo: xem nhánh Web trên GitHub và chạy demo theo LOCAL_SETUP.md; chỉ cập nhật main khi người dùng yêu cầu.
+- Dữ liệu local vẫn ở `.data`; không chạy server, migrate, seed hoặc kiểm thử nghiệp vụ trong tác vụ Git này.
+
 ## Checkpoint hiện tại
 
 - Bản demo local T01–T14 và D04–D06 đã hoàn thành. Đã thêm xóa người dùng/sách trong form chỉnh sửa, có xác nhận, kiểm tra quyền/phiếu mượn và giữ lịch sử. Migration 002 đã áp dụng; 13/13 API test, typecheck/lint/build và kiểm tra UI đã qua.
 - Source tại `C:\Mon_Hoc\DienToanDamMay\web\SmartEdu`; database đã tạo tại `.data/smartedu.sqlite`, ảnh tải lên tại `.data/uploads`.
 - Ngày 19/11 đã khởi động lại frontend/API với chức năng xóa mới bằng `npm.cmd run dev`. Phiên exec hiện tại: 41504, thư mục SmartEdu, frontend 5173/API 3001. Phiên 60741 cũ đã dừng khi áp dụng migration. Giữ server chạy trong lúc người dùng test; phiên tiếp theo phải kiểm tra lại port/process trước khi chạy thêm.
 - Mở lại: đứng tại thư mục SmartEdu, chạy `npm.cmd run dev`; frontend `http://127.0.0.1:5173`, API `http://127.0.0.1:3001`. Hoặc `npm.cmd start` để dùng bản build cùng origin port 3001.
-- Tài khoản demo: xem README.md; không ghi mật khẩu/secret trong checkpoint.
+- Tài khoản demo: xem LOCAL_SETUP.md; không ghi mật khẩu/secret trong checkpoint.
 - Kết quả mới nhất: typecheck, lint, build và 13/13 API test đã qua; database integrity ok, không lỗi khóa ngoại. UI đã kiểm tra nút xóa/xác nhận/Hủy ở hai form; không xóa dữ liệu demo qua UI.
 - Bước tiếp theo: người dùng chạy DEMO_GUIDE, agent sửa lỗi/phản hồi cụ thể nếu có. Công việc kiểm thử bổ sung và bảo trì không chặn demo nằm ở N01–N04 trong TODO.
 - Phần hoãn: quên mật khẩu/email/thông báo/mobile/AWS và các mục chi tiết trong docs/IMPLEMENTATION_STATUS.md. Không coi các mục hoãn là đã code.
@@ -17,7 +36,7 @@ Cập nhật: 19/11/2026 — giờ Việt Nam.
 
 - Khi bắt đầu, cả 5173 và 3001 trả ECONNREFUSED; không có dịch vụ đang phục vụ web. Database vẫn có 1 Admin, 12 Sinh viên, 8 đầu sách và 12 lượt mượn; integrity_check=ok.
 - Khởi động lại `npm.cmd run dev`; health qua cả frontend proxy và API trả HTTP 200 với status ok/database true. Đăng nhập Admin trong browser thành công, dashboard hiển thị 8 đầu sách, 79 bản, 12 Sinh viên, 9 lượt đang mượn; số quá hạn thay đổi đúng theo ngày hiện tại.
-- Người dùng gửi ảnh lỗi đăng nhập: email đang điền khác tài khoản seed Admin. Đã hướng dẫn dùng tài khoản chính xác trong README; không thay đổi mật khẩu, quyền hoặc tạo thêm Admin.
+- Người dùng gửi ảnh lỗi đăng nhập: email đang điền khác tài khoản seed Admin. Đã hướng dẫn dùng tài khoản chính xác trong LOCAL_SETUP.md; không thay đổi mật khẩu, quyền hoặc tạo thêm Admin.
 - Chạy lại `npm.cmd test`: 7/7 qua, dùng database test riêng. Không reset hoặc seed lại database demo.
 - Thêm `START_SMARTEDU.cmd` để mở cả frontend/API từ đúng thư mục và cập nhật README cách giữ terminal mở, kiểm tra health. Không thay đổi mã nghiệp vụ trong lượt xử lý này.
 - Phiên xử lý lỗi 60741 sau đó đã dừng để cập nhật tính năng xóa; server đang chạy bằng phiên 41504. Cần dừng phiên hiện tại khi người dùng đã test xong hoặc yêu cầu dừng; không khởi chạy thêm server cùng port.
@@ -34,7 +53,7 @@ Cập nhật: 19/11/2026 — giờ Việt Nam.
 ## Khi nối lại phiên làm việc
 
 1. Đọc AGENTS.md, file này và TODO.md; đối chiếu source/DB thay vì chỉ dựa vào ô hoàn thành.
-2. Đọc README.md để biết lệnh và tài khoản, docs/IMPLEMENTATION_STATUS.md để biết giới hạn, docs/DEMO_GUIDE.md để trình bày và docs/AWS_MIGRATION.md nếu được yêu cầu làm cloud.
+2. Đọc LOCAL_SETUP.md để biết lệnh và tài khoản, docs/IMPLEMENTATION_STATUS.md để biết giới hạn, docs/DEMO_GUIDE.md để trình bày và docs/AWS_MIGRATION.md nếu được yêu cầu làm cloud. README.md được giữ theo bản GitHub theo yêu cầu người dùng.
 3. Prompt gốc: ../Readme/SmartEdu_Prompt_Codex.md; nghiệp vụ: ../Readme/SmartEdu_Codex_Handoff.md; thiết kế: ../Readme/SmartEdu_13_prompt_giao_dien.md và 13 ảnh tại ../design.
 4. Kiểm tra port/process còn sống trước khi khởi động mới; không reset hoặc seed ghi đè dữ liệu demo đang có.
 
@@ -82,7 +101,7 @@ Version chính xác của mọi dependency được lưu trong package-lock.json
 - Browser QA đã dùng Minh Anh bấm điểm danh tại CNTT01/Buổi 03. Buổi này hiện 9/12 đã điểm danh; dữ liệu giữ nguyên sau restart. CNTT03 có 6 người đã điểm danh.
 - Browser đã lưu lại form lớp và hồ sơ với giá trị hiện có để kiểm tra thao tác, không xóa dữ liệu.
 - Khi demo lần điểm danh mới, tạo buổi mới theo DEMO_GUIDE hoặc dùng Sinh viên chưa điểm danh. Seed lại không xóa kết quả đã có.
-- Không có cơ chế reset database tự động; README hướng dẫn chọn một DATABASE_PATH mới để có bộ demo mới mà vẫn giữ database cũ.
+- Không có cơ chế reset database tự động; LOCAL_SETUP.md hướng dẫn chọn một DATABASE_PATH mới để có bộ demo mới mà vẫn giữ database cũ.
 
 ## Kiểm tra đã chạy và bằng chứng
 

@@ -67,7 +67,7 @@ Các mục sau chưa có implementation. Không có file/API chức năng để 
 | Cognito | Chưa yêu cầu auth cloud | app.ts/domain.ts và provider mới | Token verification, ánh xạ profile/role, migration tài khoản, kiểm thử phân quyền |
 | S3 thực tế | Đang lưu file local | storage.ts, upload routes, URL ảnh | Storage async, quyền/URL, chuyển ảnh cũ; kiểm thử upload/đọc ảnh sau deploy |
 | IaC, CI/CD và monitoring production | Chưa thuộc giai đoạn hiện tại | Hạ tầng/workflow mới | Pipeline, quản lý secrets, log/metrics/alerts và rollback; kiểm tra trên môi trường chọn |
-| Backup/restore tự động | Demo đang sao lưu thủ công | Database/storage tooling mới | Lịch sao lưu và bài kiểm tra phục hồi; hướng dẫn thủ công hiện ở README |
+| Backup/restore tự động | Demo đang sao lưu thủ công | Database/storage tooling mới | Lịch sao lưu và bài kiểm tra phục hồi; hướng dẫn thủ công hiện ở LOCAL_SETUP.md |
 | Đặt trước/tiền phạt/AI/xuất báo cáo/đăng nhập xã hội | Ngoài phạm vi đã chốt | Chưa có module | Chốt nghiệp vụ và nguồn dữ liệu trước khi thiết kế/code/test |
 
 ## Giới hạn và phần chưa kiểm thử đầy đủ
@@ -76,7 +76,7 @@ Các mục sau chưa có implementation. Không có file/API chức năng để 
 - Polling 15 giây và invalidate sau thao tác; chưa có WebSocket/SSE. Dashboard hiển thị tối đa hai buổi mở trong khối tóm tắt; danh sách đầy đủ ở Điểm danh.
 - Upload có kiểm tra MIME, chữ ký JPG/PNG và 5 MB ở server/client, nhưng chưa resize/strip metadata/quét file. Chưa chạy thao tác upload file hợp lệ bằng browser trong phiên QA; đã kiểm tra API từ chối file sai.
 - Chưa có bộ browser E2E/visual regression tự động, stress/load test, đa instance hoặc kiểm thử tất cả tổ hợp dữ liệu. Các test hiện có tập trung vào quy tắc nghiệp vụ có rủi ro.
-- Không có mở lại buổi đã đóng, đổi mật khẩu, nâng quyền Admin trên UI hoặc reset database tự động. Tạo buổi mới, cấp Admin qua quy trình seed local, hoặc dùng file database mới theo README.
+- Không có mở lại buổi đã đóng, đổi mật khẩu, nâng quyền Admin trên UI hoặc reset database tự động. Tạo buổi mới, cấp Admin qua quy trình seed local, hoặc dùng file database mới theo LOCAL_SETUP.md.
 - Lint dùng ESLint 9; npm có cảnh báo dòng phiên bản này đã hết hỗ trợ. Lint hiện chạy qua; cần nâng đồng bộ lint toolchain khi bảo trì dependency.
 - SQLite dùng transaction đồng bộ và session database local; chưa phải cấu hình nhiều instance hoặc public production. Các thay đổi cụ thể khi lên AWS đã được liệt kê, không chỉ thay biến môi trường.
 
@@ -88,4 +88,4 @@ Các mục sau chưa có implementation. Không có file/API chức năng để 
 - Browser: hai vai trò, 13 màn hình + đăng ký, lưu lớp/hồ sơ, tìm sách không dấu, điểm danh/refresh và Admin thấy số đếm cập nhật. Console của các tab kiểm tra cuối không có error/warn.
 - `npm start`: bản build phục vụ cả SPA deep link `/admin` và API tại port 3001; session và kết quả điểm danh vẫn còn sau khi dừng dev/khởi động bản build.
 - Ảnh chụp local: `artifacts/student-library.jpg`, `artifacts/admin-dashboard.jpg` (thư mục artifacts không commit).
-- Các server do phiên kiểm tra khởi động đã được dừng khi bàn giao. Dùng lệnh README để mở lại.
+- Các server do phiên kiểm tra khởi động đã được dừng khi bàn giao. Dùng lệnh trong LOCAL_SETUP.md để mở lại.
