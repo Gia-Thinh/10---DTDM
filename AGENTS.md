@@ -55,6 +55,7 @@ PROGRESS lưu trạng thái và bằng chứng; TODO lưu công việc và thứ
 - Phân biệt đầu sách và từng bản sách. Mượn/trả trực tiếp tại thư viện do Admin ghi nhận; không có mượn hoặc trả online phía Sinh viên.
 - Gia hạn phải gửi yêu cầu và được Admin xét duyệt. Không nhân đôi yêu cầu đang chờ cho một lượt mượn.
 - Mượn/trả và duyệt gia hạn cập nhật nhất quán; một bản sách không có hai lượt mượn đang hoạt động, tồn kho không âm.
+- Admin có thể xóa người dùng/sách trong form chỉnh sửa, luôn có xác nhận. Xóa dùng deleted_at để ẩn khỏi danh sách và giữ lịch sử; chặn người dùng còn phiếu chưa trả hoặc sách còn bản đang mượn. Không xóa Admin. Xóa người dùng phải hủy session và gỡ phân lớp hiện tại, giữ snapshot/attendance/loans/audit. Email/MSSV/mã sách đã dùng vẫn được giữ duy nhất trong lịch sử.
 - Backend kiểm tra quyền từng tài nguyên, ngăn truy cập chéo tài khoản. Không tin `userId` hoặc `role` do client gửi như bằng chứng xác thực.
 - Hash mật khẩu phù hợp. Không dùng localStorage làm nguồn xác thực, phân quyền hoặc database nghiệp vụ.
 - Hồ sơ có trang xem và trang cài đặt riêng; lưu xong phải giữ dữ liệu sau refresh/khởi động lại.
