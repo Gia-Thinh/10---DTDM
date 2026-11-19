@@ -2,13 +2,21 @@
 
 Cập nhật: 19/11/2026 — giờ Việt Nam.
 
+## G03 — Xác nhận liên kết và đồng bộ GitHub
+
+- Yêu cầu ngày 19/11/2026: liên kết dự án SmartEdu với GitHub để dùng Push/Sync Changes từ VS Code.
+- Remote `origin` trỏ tới `https://github.com/Gia-Thinh/10---DTDM.git`; nhánh local `main` đã theo dõi `origin/main` qua cấu hình remote origin và merge refs/heads/main.
+- Khi bắt đầu kiểm tra, working tree sạch; `git ls-remote --heads origin main` xác nhận GitHub đã có merge commit `2fa42629bdae261b0c4bc1dab4d0bb05af055b53`, khớp HEAD local. G02 đã được đẩy lên trước tác vụ này, không còn phân kỳ lịch sử.
+- README GitHub và code local đã được giữ trong merge G02; hướng dẫn local mới nhất ở LOCAL_SETUP.md. Chỉ cập nhật PROGRESS.md/TODO.md trong tác vụ xác nhận liên kết; không thay đổi ứng dụng, database hoặc cấu hình server.
+- G03 hoàn thành: các lần sau lưu file, Commit rồi Push/Sync Changes trên nhánh main. Không cần Publish Branch lại cho nhánh này. Dùng `git status -sb` để kiểm tra trạng thái trước khi đồng bộ.
+
 ## G02 — Giữ README GitHub và cập nhật mã nguồn local
 
 - Yêu cầu ngày 19/11/2026: giữ nguyên README trên GitHub, giữ các thay đổi mới nhất trên máy khi gộp `origin/main` vào `main`.
 - README.md lấy nguyên blob từ commit GitHub `9c5b3b8`; hướng dẫn local mới nhất từ README ở local `22c5bc3` được lưu tại LOCAL_SETUP.md. Giữ tiến độ 13/13 test và chức năng xóa người dùng/sách của bản local.
 - Đã sao lưu các file tài liệu trước khi xử lý tại `.data/backups/git-merge-2026-11-19T15-14-54-542Z`; thư mục này được Git bỏ qua.
 - Kiểm tra đạt: không còn file xung đột hoặc dấu xung đột trong Markdown; blob README khớp MERGE_HEAD, blob LOCAL_SETUP khớp README của HEAD local; chỉ bảy file tài liệu thay đổi so với local. Mã nguồn ứng dụng và .gitignore giữ nguyên; `git diff --cached --check` qua, dữ liệu runtime không được track.
-- Gộp thay đổi bằng merge commit tại máy; chưa push lên GitHub. Bước tiếp theo G03: `git push -u origin main` khi người dùng thực hiện hoặc yêu cầu, rồi kiểm tra commit trên GitHub. Không chạy lại test ứng dụng trong tác vụ này vì không thay đổi mã nguồn.
+- Gộp thay đổi bằng merge commit tại máy `2fa4262`; tại thời điểm hoàn tất G02 chưa push. G03 sau đó đã xác nhận commit có trên GitHub và liên kết nhánh thành công. Không chạy lại test ứng dụng trong tác vụ này vì không thay đổi mã nguồn.
 
 ## G01 — Đưa mã nguồn lên GitHub
 
