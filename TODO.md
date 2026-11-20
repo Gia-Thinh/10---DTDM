@@ -1,6 +1,23 @@
 # Công việc SmartEdu
 
-Cập nhật: 19/11/2026. Đọc [AGENTS.md](AGENTS.md) và [PROGRESS.md](PROGRESS.md) trước khi tiếp tục.
+Cập nhật: 20/11/2026. Đọc [AGENTS.md](AGENTS.md) và [PROGRESS.md](PROGRESS.md) trước khi tiếp tục.
+
+## Chạy local trên macOS — 20/11/2026
+
+- [x] R04 — Cài Node global 24.22.1 từ tarball chính thức (đã kiểm tra SHA-256), symlink vào /usr/local/bin; `brew install node` đã hủy vì macOS 12 build từ source. `npm install`, `npm run setup` và `npm run dev` chạy thành công; health ok, web HTTP 200. Server detached, chi tiết PID/log và cách restart trong PROGRESS.md. Không đổi mã nguồn.
+
+## A01 — Chuẩn bị AWS trên branch `aws-deploy` — 20/11/2026
+
+- [x] Tạo branch `aws-deploy` từ `main`; giữ các sửa tiến độ của phiên local, chưa đẩy branch lên GitHub.
+- [x] Chốt phương án Free plan + credit, Docker trên EC2 t3.micro, CloudFront HTTPS, ECR Public, CodePipeline/CodeBuild/CodeDeploy, Budgets/SNS; không ECS/Fargate/ALB/RDS; region `us-east-1`.
+- [x] Thêm `Dockerfile`, `.dockerignore`, `buildspec.yml`, `appspec.yml`, `scripts/deploy/*.sh`, `infra/cloudformation/smartedu.yaml`, `db/admin.ts` và `docs/AWS_DEPLOY_GUIDE.md`; cập nhật `docs/AWS_MIGRATION.md`, `docs/IMPLEMENTATION_STATUS.md`, `package.json`.
+- [x] Validate cục bộ: parse YAML, typecheck, lint, 13/13 test, build đều qua; không có Docker/AWS CLI nên chưa build image hay validate/deploy stack. Đã commit trên `aws-deploy`, chưa push.
+- [ ] Push `aws-deploy` lên GitHub khi người dùng duyệt (chưa push trong phiên này).
+- [ ] Cài AWS CLI + config credentials; tạo GitHub CodeStar connection ở `us-east-1` và lấy ARN.
+- [ ] Tạo SSM `/smartedu/admin-email` (String) và `/smartedu/admin-password` (SecureString) trước lần deploy đầu; không lưu giá trị vào repo.
+- [ ] Deploy stack theo `docs/AWS_DEPLOY_GUIDE.md`, xác nhận SNS email, xem CodePipeline chạy và lấy `SiteUrl`.
+- [ ] Nghiệm thu AWS: `/api/health`, đăng nhập Admin, thao tác nghiệp vụ mẫu, dữ liệu còn sau restart/redeploy, Budgets active, kiểm tra hóa đơn public IPv4.
+- [ ] Sau khi duyệt: merge `aws-deploy` vào `main` hoặc giữ riêng; cập nhật trạng thái deploy trong PROGRESS/docs nếu có bằng chứng thực tế.
 
 ## Đồng bộ GitHub
 
@@ -43,9 +60,9 @@ Các mục này là danh sách để tham khảo khi mở rộng, không phải 
 - [ ] B02 — Xác minh email, gửi email và hộp thư kiểm thử.
 - [ ] B03 — Thông báo và chức năng chuông.
 - [ ] B04 — Giao diện mobile/tablet.
-- [ ] B05 — Triển khai AWS thực tế, database cloud và migrate dữ liệu.
+- [ ] B05 — Triển khai AWS thực tế, database cloud và migrate dữ liệu. Đã chuẩn bị IaC/pipeline ở A01 nhưng chưa bật tài nguyên; RDS/migrate dữ liệu vẫn chưa làm.
 - [ ] B06 — Tích hợp Cognito và S3 thực tế.
-- [ ] B07 — IaC, CI/CD và giám sát production.
+- [ ] B07 — IaC, CI/CD và giám sát production. A01 đã có template/pipeline mức demo; monitoring production, rollback và báo cáo chi phí thực tế vẫn chưa có.
 - [ ] B08 — Đặt trước sách, tiền phạt, AI, xuất báo cáo, đăng nhập mạng xã hội; cần chốt nghiệp vụ trước.
 
 ## Quy tắc cập nhật

@@ -1,6 +1,6 @@
 # Trạng thái triển khai SmartEdu
 
-Ngày kiểm tra: 15/11/2026. Bản demo local đã có source, database và kiểm tra thực tế. Chưa triển khai hoặc kiểm thử trên AWS.
+Ngày kiểm tra: 15/11/2026 (demo local); cập nhật 20/11/2026 cho phần chuẩn bị AWS. Bản demo local đã có source, database và kiểm tra thực tế. Đã chuẩn bị Dockerfile/IaC/pipeline trên nhánh `aws-deploy` nhưng **chưa triển khai hoặc kiểm thử trên AWS**.
 
 Kiểm tra bổ sung 19/11/2026: database còn nguyên và integrity ok; ban đầu cả frontend/API đều chưa chạy. Đã khởi động lại, health HTTP 200, đăng nhập Admin và dashboard hiển thị dữ liệu; chạy lại 7/7 test API qua. Ảnh lỗi đăng nhập sau đó cho thấy email khác tài khoản seed, đã hướng dẫn thông tin đúng tại README. Thêm START_SMARTEDU.cmd; server hiện được giữ chạy để người dùng kiểm tra, thay cho trạng thái đã dừng của phiên bàn giao 15/11.
 
@@ -62,11 +62,12 @@ Các mục sau chưa có implementation. Không có file/API chức năng để 
 | Xác minh/gửi email và hộp thư test | Không muốn phụ thuộc email | Module email mới, auth/config | Chọn provider, template, retries, verification; kiểm tra thư thật và luồng lỗi trước khi báo đã gửi |
 | Thông báo/chuông | Ưu tiên nghiệp vụ chính | Schema/API thông báo mới, topbar main.tsx | Định nghĩa sự kiện, read/unread, quyền và UI; kiểm tra người nhận đúng |
 | Mobile/tablet | Chỉ yêu cầu desktop | apps/web/styles.css, layout/pages | Breakpoints/menu/table/form; kiểm tra nhiều kích thước và thao tác cảm ứng |
-| Triển khai AWS | Giai đoạn local | docs/AWS_MIGRATION.md | Chọn hosting/domain/HTTPS/network/volume, đóng gói và kiểm tra deployment thực tế |
+| Triển khai AWS thực tế | Đã có sẵn source/IaC nhưng chưa bật tài nguyên; Free plan chưa được dùng | docs/AWS_DEPLOY_GUIDE.md, infra/cloudformation/smartedu.yaml | Tạo GitHub connection/SSM parameters, deploy stack `us-east-1`, chạy pipeline; kiểm tra health, login Admin, dữ liệu sau restart và billing |
 | RDS PostgreSQL | SQLite giúp chạy ngay local | database.ts, services.ts, migrations | Driver/pool async, sửa SQL/transaction/migrations, migrate dữ liệu và integration test PostgreSQL |
 | Cognito | Chưa yêu cầu auth cloud | app.ts/domain.ts và provider mới | Token verification, ánh xạ profile/role, migration tài khoản, kiểm thử phân quyền |
 | S3 thực tế | Đang lưu file local | storage.ts, upload routes, URL ảnh | Storage async, quyền/URL, chuyển ảnh cũ; kiểm thử upload/đọc ảnh sau deploy |
-| IaC, CI/CD và monitoring production | Chưa thuộc giai đoạn hiện tại | Hạ tầng/workflow mới | Pipeline, quản lý secrets, log/metrics/alerts và rollback; kiểm tra trên môi trường chọn |
+| IaC/CI-CD demo | Đã chuẩn bị template/buildspec/scripts, chưa chạy trên AWS | `infra/cloudformation`, `buildspec.yml`, `appspec.yml`, `scripts/deploy` | Deploy thật, xác nhận image/ECR Public, CodeDeploy hooks và rollback; chi phí ~$13.6/tháng |
+| Monitoring production | Chưa thuộc giai đoạn demo | CloudWatch/SNS mới | Log/metric/alarm tập trung và rollback; AWS Budgets/SNS cơ bản đã có trong template nhưng chưa xác nhận hoạt động |
 | Backup/restore tự động | Demo đang sao lưu thủ công | Database/storage tooling mới | Lịch sao lưu và bài kiểm tra phục hồi; hướng dẫn thủ công hiện ở LOCAL_SETUP.md |
 | Đặt trước/tiền phạt/AI/xuất báo cáo/đăng nhập xã hội | Ngoài phạm vi đã chốt | Chưa có module | Chốt nghiệp vụ và nguồn dữ liệu trước khi thiết kế/code/test |
 

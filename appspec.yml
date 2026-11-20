@@ -1,0 +1,28 @@
+version: 0.0
+os: linux
+files:
+  - source: scripts/deploy
+    destination: /opt/smartedu/release/scripts/deploy
+  - source: image-uri.env
+    destination: /opt/smartedu/release/image-uri.env
+hooks:
+  ApplicationStop:
+    - location: scripts/deploy/00-application-stop.sh
+      timeout: 60
+      runas: root
+  BeforeInstall:
+    - location: scripts/deploy/01-before-install.sh
+      timeout: 60
+      runas: root
+  AfterInstall:
+    - location: scripts/deploy/02-after-install.sh
+      timeout: 300
+      runas: root
+  ApplicationStart:
+    - location: scripts/deploy/03-application-start.sh
+      timeout: 180
+      runas: root
+  ValidateService:
+    - location: scripts/deploy/04-validate-service.sh
+      timeout: 180
+      runas: root

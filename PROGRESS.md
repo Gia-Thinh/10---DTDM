@@ -1,6 +1,30 @@
 # Tiến độ SmartEdu
 
-Cập nhật: 19/11/2026 — giờ Việt Nam.
+Cập nhật: 20/11/2026 — giờ Việt Nam.
+
+## A01 — Chuẩn bị source/IaC/pipeline AWS trên branch riêng — 20/11/2026
+
+- Yêu cầu: deploy demo lên AWS với CI/CD, Billing và container management, chỉ dùng dịch vụ không tốn chi phí; người dùng đã có tài khoản AWS. Sau khi chốt, người dùng chọn: Free plan còn credit, chấp nhận dùng credit ~6 tháng, **chuẩn bị source + IaC + pipeline nhưng chưa deploy**, không bắt buộc ECS, và yêu cầu **tạo branch khác để sửa trên nhánh đó**.
+- Branch: đã tạo và đang đứng ở `aws-deploy` từ `main` (HEAD trước đó `90b884c`). `main` lúc bắt đầu có 2 file tiến độ `PROGRESS.md`/`TODO.md` đã sửa từ phiên local; các file AWS mới chỉ nằm trên `aws-deploy`. Chưa push branch lên GitHub.
+- Quyết định kiến trúc: Docker chạy trên **một EC2 t3.micro** (không ECS/Fargate/ALB/RDS), SQLite trên EBS gắn instance, HTTPS qua CloudFront dùng chứng chỉ mặc định, image đẩy ECR Public, pipeline CodePipeline→CodeBuild→CodeDeploy, Budgets/SNS cảnh báo $1 và $5. Region cố định `us-east-1`.
+- Đã research tài liệu chính thức: Free plan hiện nay có $200 credit/6 tháng (không còn 12 tháng EC2/RDS cho tài khoản mới); ECS không thu phí điều phối nhưng Fargate/EC2 tính tiền; ECR Public 50 GB/tháng always free; CodeBuild 100 phút/tháng; CodePipeline 1 pipeline; CloudFormation 1000 handler ops; CloudWatch 10 metric/alarm; Budgets miễn phí. Public IPv4 bị tính $0.005/giờ kể cả khi gắn instance đang chạy → **bỏ Elastic IP** để tránh địa chỉ thứ hai. CodeBuild image `amazonlinux2023-x86_64-standard:5.0` đã có Node 24 mặc định.
+- File mới: `Dockerfile`, `.dockerignore`, `buildspec.yml`, `appspec.yml`, `scripts/deploy/00-application-stop.sh` … `04-validate-service.sh`, `infra/cloudformation/smartedu.yaml`, `db/admin.ts`, `docs/AWS_DEPLOY_GUIDE.md`. File cập nhật: `package.json` (thêm script `admin:create`), `docs/AWS_MIGRATION.md`, `docs/IMPLEMENTATION_STATUS.md`, PROGRESS/TODO.
+- Template đã sửa trong lúc validate: thay `!Base64 !Sub |` bằng `Fn::Base64: !Sub |` (hai intrinsic dạng rút gọn không parse được), bỏ `OriginSSLProtocols` cho origin HTTP, dùng CloudFront origin là public DNS EC2, bỏ EIP, bật `DeleteOnTermination` cho cả hai volume, thêm SNS topic policy cho `budgets.amazonaws.com`, thêm `kms:Decrypt` để đọc SecureString, bỏ Output `ImageUri` sai vì ECR Public dùng registry alias chứ không phải account id.
+- Kiểm tra đã chạy: `ruby -ryaml` parse template qua; không còn tham chiếu `ElasticIp` sót; `buildspec.yml`/`appspec.yml` không có tab; `npm run typecheck`, `npm run lint`, `npm test` (**13/13 pass**), `npm run build` đều exit 0. Máy **không có Docker** (`docker: command not found`) nên chưa build thử image; **chưa có AWS CLI và chưa có `~/.aws`** nên chưa validate/triển khai stack.
+- Chi phí ước tính ~$13.6/tháng (EC2 $7.59 + EBS $2.40 + public IPv4 $3.65; các dịch vụ còn lại trong hạn free). Không có tài nguyên AWS nào được tạo; không có secret/credentials được ghi vào file.
+- Lỗi/điểm còn lại: chưa test Docker build, chưa `aws cloudformation validate-template`, chưa deploy; SSM parameters `/smartedu/admin-email` và `/smartedu/admin-password` do người dùng tạo lúc deploy; GitHub connection ARN chưa có; branch chưa push; local server vẫn chạy (API PID 27306 cổng 3001, Vite PID 27307 cổng 5173; health ok, web 200) và không bị ảnh hưởng.
+- Đã commit toàn bộ thay đổi trên branch `aws-deploy` (17 file); working tree sạch, **chưa push**. Không đẩy lên GitHub vì người dùng chỉ yêu cầu chuẩn bị, chưa deploy.
+- Bước tiếp theo: nếu người dùng đồng ý deploy thật → cài AWS CLI, cấu hình credentials, push `aws-deploy`, tạo GitHub connection + SSM parameters, deploy stack theo `docs/AWS_DEPLOY_GUIDE.md`, rồi kiểm tra health/login/persistence/billing. Nếu chỉ muốn giữ bản chuẩn bị → push branch khi sẵn sàng, merge vào `main` sau khi đã duyệt.
+
+## Chạy local trên macOS — 20/11/2026
+
+- Yêu cầu: người dùng cần bản Node global và chạy demo local trên máy macOS 12 (Intel) tại `/Users/congphan/Documents/DTDM/10---DTDM` — đây là vị trí source hiện tại trên máy này; bản Windows `C:\Mon_Hoc\DienToanDamMay\web\SmartEdu` trong các checkpoint cũ không còn dùng ở đây.
+- Máy ban đầu không có node/npm. `brew install node` đã bị hủy sau ~42 phút vì macOS 12 Monterey không có bottle Homebrew: 34 gói phải build từ source (llvm, rust, python@3.15…). Trước khi hủy, brew kịp nâng pkgconf 3.0.11, ca-certificates 2026-11-05, mpdecimal 4.0.1; openssl@4 vẫn 4.0.3. Không còn tiến trình brew.
+- Node global được cài từ tarball chính thức `node-v24.22.1-darwin-x64.tar.xz` (đã đối chiếu SHA-256 với SHASUMS256.txt), giải nén tại `/usr/local/lib/node-v24.22.1-darwin-x64`; symlink `node`/`npm`/`npx`/`corepack` trong `/usr/local/bin`. Fresh zsh login: node v24.22.1, npm 11.19.1, `node:sqlite` dùng được. Node này không do Homebrew quản lý; `brew list node` trống.
+- Đã chạy `npm install` (261 packages; cảnh báo ESLint 9 deprecated, 7 moderate vulnerabilities, esbuild install-script chưa approve nhưng binary có sẵn và Vite chạy được), sau đó `npm run setup` → migration và seed xong, database tại `.data/smartedu.sqlite`. Không reset/ghi đè dữ liệu demo.
+- Server đang chạy detached: lệnh `nohup npm run dev > .data/dev-server.log 2>&1 < /dev/null &`, launcher PID 27290, API PID 27306 cổng 3001, Vite PID 27307 cổng 5173. Lần trước dùng background shell tool bị timeout 10 giây và làm server tắt; giờ không dùng cách đó. Kiểm tra: `curl http://127.0.0.1:5173/api/health` trả `{"status":"ok","database":true}`; trang web HTTP 200.
+- Dừng server: `kill 27306 27307` (hoặc kill launcher/tree). Khởi động lại bằng lệnh nohup ở trên từ thư mục dự án; phiên sau phải kiểm tra lại port/process, không coi PID cũ là bằng chứng server còn sống.
+- Chưa chạy typecheck/lint/build/test trong lượt này vì không đổi mã nguồn. Bước tiếp theo: người dùng test demo theo docs/DEMO_GUIDE.md (N01); nếu có lỗi cụ thể thì xử lý. Phần hoãn giữ nguyên theo docs/IMPLEMENTATION_STATUS.md.
 
 ## G03 — Xác nhận liên kết và đồng bộ GitHub
 
