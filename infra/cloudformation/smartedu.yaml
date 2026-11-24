@@ -489,7 +489,9 @@ Resources:
         BudgetName: smartedu-monthly-1usd
         BudgetType: COST
         TimeUnit: MONTHLY
-        Amount: 1
+        BudgetLimit:
+          Amount: 1
+          Unit: USD
       NotificationsWithSubscribers:
         - Notification:
             NotificationType: ACTUAL
@@ -507,7 +509,9 @@ Resources:
         BudgetName: smartedu-monthly-5usd
         BudgetType: COST
         TimeUnit: MONTHLY
-        Amount: 5
+        BudgetLimit:
+          Amount: 5
+          Unit: USD
       NotificationsWithSubscribers:
         - Notification:
             NotificationType: ACTUAL

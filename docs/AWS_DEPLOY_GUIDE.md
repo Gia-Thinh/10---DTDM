@@ -92,6 +92,8 @@ Tick capability **IAM** khi dùng Console. Sau khi stack xong: vào email xác n
 
 Nếu gặp lỗi `Policy arn:aws:iam::aws:policy/AWSCodeDeployRole does not exist or is not attachable`, bạn đang dùng template cũ. ARN đúng là `arn:aws:iam::aws:policy/service-role/AWSCodeDeployRole` (có `service-role/`). Hãy upload lại file mới. Stack đã chuyển sang `ROLLBACK_COMPLETE` không update được: đợi rollback kết thúc, **Delete stack**, rồi Create stack lại từ đầu.
 
+Nếu gặp lỗi `Encountered unsupported properties in {/Budget}: [Amount]`, template cũ đặt `Amount` trực tiếp trong `Budget`. Bản mới dùng `Budget.BudgetLimit.Amount` kèm `Unit: USD`. Cũng cần xóa stack đã rollback rồi tạo lại.
+
 ### 4.4 Kiểm tra sau deploy
 
 1. Pipeline chạy tự động khi push lên `aws-deploy`. Xem log CodeBuild nếu có lỗi; lỗi ECR login thường do region/connection sai hoặc role CodeBuild thiếu quyền.

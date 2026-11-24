@@ -35,6 +35,15 @@ Cập nhật: 24/11/2026 — giờ Việt Nam.
 - Điểm còn lại: stack cũ đã rollback chưa được xóa; chưa có AWS CLI trên máy agent nên không thay người dùng xóa stack; chưa validate-template/deploy; branch `aws-deploy` chưa push.
 - Bước tiếp theo: đợi rollback kết thúc, xóa stack `smartedu-demo` trong Console, upload template bản mới tại `ap-southeast-2`, tạo stack lại. Nếu gặp lỗi tiếp theo, đọc event resource đầu tiên bị `CREATE_FAILED` và sửa theo đúng ARN/tên resource.
 
+## A04 — Sửa cấu trúc AWS Budgets — 24/11/2026
+
+- Lỗi người dùng gặp sau khi sửa lỗi CodeDeploy: resource `AWS::Budgets::Budget` `CREATE_FAILED`, `Property validation failure: [Encountered unsupported properties in {/Budget}: [Amount]]`.
+- Nguyên nhân: `Amount` bị đặt trực tiếp trong `Budget`. Theo CloudFormation Resource Specification và tài liệu `AWS::Budgets::Budget`, `Amount` nằm trong `BudgetLimit` cùng `Unit`. Đã sửa cả `LowBudget` ($1) và `HighBudget` ($5) thành `Budget.BudgetLimit: {Amount, Unit: USD}`. Không thêm `TimePeriod` vì không bắt buộc.
+- Kiểm tra chủ động: tải CloudFormationResourceSpecification.json chính thức về thư mục tạm `/private/var/folders/...` (không commit), chuyển template sang JSON bằng `ruby -ryaml -rjson`, chạy script Python tạm quét toàn bộ resource: tên property, property bắt buộc và `AllowedValues`; kết quả `cfn-props-ok`. Script này chỉ là static check theo spec, không thay `aws cloudformation validate-template` hay deploy thật.
+- File đổi: `infra/cloudformation/smartedu.yaml`, `docs/AWS_DEPLOY_GUIDE.md` (thêm mục xử lý lỗi Budget), PROGRESS/TODO. Không đổi mã ứng dụng nên không chạy lại npm test/build.
+- Điểm còn lại: stack lại rollback; cần xóa rồi tạo mới. Chưa có AWS CLI trên máy agent, chưa validate-template/deploy; branch `aws-deploy` chưa push.
+- Bước tiếp theo: người dùng xóa stack `smartedu-demo`, upload template bản mới ở `ap-southeast-2`, tạo lại stack; nếu còn lỗi, gửi event `CREATE_FAILED` đầu tiên để sửa tiếp.
+
 ## Chạy local trên macOS — 20/11/2026
 
 - Yêu cầu: người dùng cần bản Node global và chạy demo local trên máy macOS 12 (Intel) tại `/Users/congphan/Documents/DTDM/10---DTDM` — đây là vị trí source hiện tại trên máy này; bản Windows `C:\Mon_Hoc\DienToanDamMay\web\SmartEdu` trong các checkpoint cũ không còn dùng ở đây.
@@ -196,5 +205,6 @@ Nghiệp vụ demo chính đã có. Các phần kiểm thử chưa bao phủ h�
 | 19/11/2026 | D04–D06 | Thêm xóa tại form chỉnh sửa, migration 002, bảo toàn lịch sử, backup DB, 13/13 test và build/typecheck/lint qua; kiểm tra UI, server mới phiên 41504 |
 | 24/11/2026 | A02 | CloudFormation báo lỗi ECR Public tại Sydney; đổi sang ECR private, cập nhật docs/script; YAML/shell/diff/typecheck/lint/build/test 13/13 qua; vẫn chưa deploy |
 | 24/11/2026 | A03 | IAM báo `AWSCodeDeployRole` không attach được do thiếu `service-role/`; đã sửa ARN trong template và thêm hướng dẫn xóa stack rollback |
+| 24/11/2026 | A04 | Budget báo property `Amount` sai cấp; chuyển sang `BudgetLimit.Amount/Unit`, quét toàn template theo resource spec chính thức qua |
 
 

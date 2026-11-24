@@ -1,6 +1,6 @@
 # Công việc SmartEdu
 
-Cập nhật: 24/11/2026 — bổ sung A03. Đọc [AGENTS.md](AGENTS.md) và [PROGRESS.md](PROGRESS.md) trước khi tiếp tục.
+Cập nhật: 24/11/2026 — bổ sung A03/A04. Đọc [AGENTS.md](AGENTS.md) và [PROGRESS.md](PROGRESS.md) trước khi tiếp tục.
 
 ## Chạy local trên macOS — 20/11/2026
 
@@ -33,6 +33,14 @@ Cập nhật: 24/11/2026 — bổ sung A03. Đọc [AGENTS.md](AGENTS.md) và [P
 - [x] Kiểm tra YAML/grep/`git diff --check` qua; không đổi mã ứng dụng nên không chạy lại test/build.
 - [ ] Người dùng: đợi rollback xong, xóa stack `smartedu-demo` đang `ROLLBACK_COMPLETE`, rồi tạo stack lại ở `ap-southeast-2` với template mới.
 - [ ] Tiếp tục nghiệm thu các bước A02 sau khi stack tạo thành công.
+
+## A04 — Sửa cấu trúc AWS Budgets — 24/11/2026
+
+- [x] Chuyển `Amount` trong hai budget vào `BudgetLimit` kèm `Unit: USD` theo resource spec chính thức.
+- [x] Quét toàn template theo CloudFormation Resource Specification: tên property/property bắt buộc/`AllowedValues` đều hợp lệ (`cfn-props-ok`); chỉ là static check, chưa validate-template AWS.
+- [x] Thêm mục xử lý lỗi Budget vào `docs/AWS_DEPLOY_GUIDE.md` và ghi checkpoint PROGRESS.
+- [ ] Người dùng xóa stack đã rollback, upload template mới tại `ap-southeast-2`, tạo lại stack.
+- [ ] Tiếp tục nghiệm thu A02 sau khi stack tạo thành công.
 
 ## Đồng bộ GitHub
 
