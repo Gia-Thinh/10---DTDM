@@ -1,6 +1,6 @@
 # Công việc SmartEdu
 
-Cập nhật: 24/11/2026. Đọc [AGENTS.md](AGENTS.md) và [PROGRESS.md](PROGRESS.md) trước khi tiếp tục.
+Cập nhật: 24/11/2026 — bổ sung A03. Đọc [AGENTS.md](AGENTS.md) và [PROGRESS.md](PROGRESS.md) trước khi tiếp tục.
 
 ## Chạy local trên macOS — 20/11/2026
 
@@ -25,6 +25,14 @@ Cập nhật: 24/11/2026. Đọc [AGENTS.md](AGENTS.md) và [PROGRESS.md](PROGRE
 - [ ] Tạo SSM `/smartedu/admin-email` (String) và `/smartedu/admin-password` (SecureString) ở `ap-southeast-2`; không lưu giá trị vào repo.
 - [ ] Chạy pipeline, xác nhận SNS email, lấy `SiteUrl`; nghiệm thu `/api/health`, login Admin, thao tác mẫu, dữ liệu sau restart/redeploy, Budgets active và hóa đơn public IPv4.
 - [ ] Sau nghiệm thu: merge `aws-deploy` vào `main` hoặc giữ riêng; cập nhật trạng thái deploy thực tế trong PROGRESS/docs.
+
+## A03 — Sửa ARN service role CodeDeploy — 24/11/2026
+
+- [x] Đổi ARN trong template thành `arn:aws:iam::aws:policy/service-role/AWSCodeDeployRole`.
+- [x] Thêm hướng dẫn trong `docs/AWS_DEPLOY_GUIDE.md`: stack rollback phải xóa rồi tạo lại; upload template mới.
+- [x] Kiểm tra YAML/grep/`git diff --check` qua; không đổi mã ứng dụng nên không chạy lại test/build.
+- [ ] Người dùng: đợi rollback xong, xóa stack `smartedu-demo` đang `ROLLBACK_COMPLETE`, rồi tạo stack lại ở `ap-southeast-2` với template mới.
+- [ ] Tiếp tục nghiệm thu các bước A02 sau khi stack tạo thành công.
 
 ## Đồng bộ GitHub
 

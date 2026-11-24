@@ -26,6 +26,15 @@ Cập nhật: 24/11/2026 — giờ Việt Nam.
 - Lỗi/điểm còn lại: máy vẫn chưa có AWS CLI/`~/.aws`, chưa build Docker, chưa `aws cloudformation validate-template`, chưa deploy thật; branch `aws-deploy` vẫn chưa push. Server local cũ đã dừng, không ảnh hưởng typecheck/lint/test/build. Connection/SSM nếu đã tạo ở region khác phải tạo lại ở `ap-southeast-2`. Repository ECR phải rỗng trước khi xóa stack. Không có secret hay credential nào được ghi vào repo.
 - Bước tiếp theo: trong Console chọn Sydney, upload `infra/cloudformation/smartedu.yaml` bản mới, tạo GitHub connection + SSM Admin ở Sydney, tạo stack; push `aws-deploy` để pipeline có source. Sau deploy kiểm tra `SiteUrl/api/health`, đăng nhập Admin, persistence sau restart/redeploy, Budgets và hóa đơn public IPv4.
 
+## A03 — Sửa ARN policy của CodeDeploy sau rollback — 24/11/2026
+
+- Lỗi người dùng gặp: resource `AWS::IAM::Role` cho CodeDeploy `CREATE_FAILED`, thông báo `Policy arn:aws:iam::aws:policy/AWSCodeDeployRole does not exist or is not attachable ... NotFound`; các resource khác bị rollback.
+- Nguyên nhân: ARN managed policy viết thiếu prefix `service-role/`. Tài liệu AWS Managed Policy và hướng dẫn tạo service role CodeDeploy ghi rõ ARN đúng là `arn:aws:iam::aws:policy/service-role/AWSCodeDeployRole`. Các managed policy khác trong template (`AmazonSSMManagedInstanceCore`, `AmazonEC2ContainerRegistryReadOnly`, `CloudWatchAgentServerPolicy`, `AmazonEC2ContainerRegistryPowerUser`, `CloudWatchLogsFullAccess`) dùng ARN không có prefix và đúng.
+- File đổi: `infra/cloudformation/smartedu.yaml` (sửa đúng ARN service role CodeDeploy), `docs/AWS_DEPLOY_GUIDE.md` (thêm mục xử lý lỗi và nhắc stack `ROLLBACK_COMPLETE` phải xóa rồi tạo lại), PROGRESS/TODO.
+- Kiểm tra: `ruby -ryaml` parse template qua; grep xác nhận chỉ còn ARN có `service-role/` trong template; `git diff --check` qua. Không chạy lại npm test/build vì không đổi mã ứng dụng.
+- Điểm còn lại: stack cũ đã rollback chưa được xóa; chưa có AWS CLI trên máy agent nên không thay người dùng xóa stack; chưa validate-template/deploy; branch `aws-deploy` chưa push.
+- Bước tiếp theo: đợi rollback kết thúc, xóa stack `smartedu-demo` trong Console, upload template bản mới tại `ap-southeast-2`, tạo stack lại. Nếu gặp lỗi tiếp theo, đọc event resource đầu tiên bị `CREATE_FAILED` và sửa theo đúng ARN/tên resource.
+
 ## Chạy local trên macOS — 20/11/2026
 
 - Yêu cầu: người dùng cần bản Node global và chạy demo local trên máy macOS 12 (Intel) tại `/Users/congphan/Documents/DTDM/10---DTDM` — đây là vị trí source hiện tại trên máy này; bản Windows `C:\Mon_Hoc\DienToanDamMay\web\SmartEdu` trong các checkpoint cũ không còn dùng ở đây.
@@ -186,5 +195,6 @@ Nghiệp vụ demo chính đã có. Các phần kiểm thử chưa bao phủ h�
 | 19/11/2026 | R01–R03 | Khởi động lại server, xác nhận dữ liệu/health/login, 7/7 test qua; thêm launcher Windows và xác định email đăng nhập trong ảnh không khớp seed |
 | 19/11/2026 | D04–D06 | Thêm xóa tại form chỉnh sửa, migration 002, bảo toàn lịch sử, backup DB, 13/13 test và build/typecheck/lint qua; kiểm tra UI, server mới phiên 41504 |
 | 24/11/2026 | A02 | CloudFormation báo lỗi ECR Public tại Sydney; đổi sang ECR private, cập nhật docs/script; YAML/shell/diff/typecheck/lint/build/test 13/13 qua; vẫn chưa deploy |
+| 24/11/2026 | A03 | IAM báo `AWSCodeDeployRole` không attach được do thiếu `service-role/`; đã sửa ARN trong template và thêm hướng dẫn xóa stack rollback |
 
 
