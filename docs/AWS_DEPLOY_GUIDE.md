@@ -5,31 +5,35 @@
 ## 1. Phạm vi đã chốt
 
 - Tài khoản AWS **Free plan còn credit**; chấp nhận dùng credit trong khoảng 6 tháng.
-- Region **us-east-1** (bắt buộc: ECR Public, CodeStar connection và template được viết cho region này).
+- Region là **region Free plan của tài khoản**, hiện tại là Sydney **`ap-southeast-2`**. Console, connection, SSM parameter và stack phải cùng region này. Nếu tài khoản của bạn bị gắn region khác, thay `ap-southeast-2` bằng region đó trong mọi lệnh dưới đây.
 - **Không dùng ECS/Fargate/ALB/RDS.** Ứng dụng chạy bằng Docker trên **một EC2 t3.micro**; SQLite nằm trên EBS gắn vào instance.
 - HTTPS qua **CloudFront** dùng chứng chỉ mặc định `*.cloudfront.net`; chưa cần domain riêng.
-- CI/CD: **CodePipeline → CodeBuild → CodeDeploy**. Image đẩy lên **ECR Public** (hạn mức miễn phí 50 GB/tháng).
+- CI/CD: **CodePipeline → CodeBuild → CodeDeploy**. Image đẩy lên **ECR private cùng region**.
+
+### Tại sao không dùng ECR Public và `us-east-1`
+
+Khi tạo stack ở `ap-southeast-2`, CloudFormation báo `Template format error: Unrecognized resource types: [AWS::ECR::PublicRepository]`. Resource CloudFormation `AWS::ECR::PublicRepository` chỉ được hỗ trợ ở `us-east-1`, nhưng popup của tài khoản xác nhận Free plan bị gắn với Sydney; muốn dùng region khác phải nâng lên Paid plan. Vì mục tiêu là không tốn chi phí ngoài credit, phương án đã đổi sang **ECR private ngay tại Sydney** — vẫn nằm trong dịch vụ Free plan. ECR private có 500 MB/tháng miễn phí trong 12 tháng; image này nằm trong hạn mức đó hoặc chỉ hơn vài cent mỗi tháng.
 
 ## 2. File đã thêm/cập nhật
 
 | File | Vai trò |
 | --- | --- |
 | `Dockerfile`, `.dockerignore` | Build Node 24 multi-stage; runtime chạy migrate rồi server, healthcheck `/api/health`; không đóng gói `.env`, `.data`, secrets |
-| `buildspec.yml` | typecheck → lint → 13 test → build → docker build/push ECR Public; artifact chứa `appspec.yml` và script deploy |
-| `appspec.yml`, `scripts/deploy/*.sh` | CodeDeploy dừng container cũ, kéo image mới, ghi env runtime, khởi động và kiểm tra health |
-| `infra/cloudformation/smartedu.yaml` | VPC/subnet/SG, EC2 + EBS, ECR Public, S3 artifact, CloudFront, IAM, CodeBuild/CodeDeploy/Pipeline, SNS + 2 AWS Budgets |
+| `buildspec.yml` | typecheck → lint → 13 test → build → docker build/push **ECR private**; artifact chứa `appspec.yml` và script deploy |
+| `appspec.yml`, `scripts/deploy/*.sh` | CodeDeploy dừng container cũ, login/pull image từ ECR private, ghi env runtime, khởi động và kiểm tra health |
+| `infra/cloudformation/smartedu.yaml` | VPC/subnet/SG, EC2 + EBS, **ECR private**, S3 artifact, CloudFront, IAM, CodeBuild/CodeDeploy/Pipeline, SNS + 2 AWS Budgets |
 | `db/admin.ts` | Tạo Admin đầu tiên từ biến môi trường; **không chạy seed demo trên production** |
 | `docs/AWS_DEPLOY_GUIDE.md` | File này |
 
-## 3. Chi phí ước tính (us-east-1, 2026)
+## 3. Chi phí ước tính (`ap-southeast-2`, 2026)
 
 | Khoản | Ước tính/tháng |
 | --- | --- |
 | EC2 t3.micro (730 giờ) | ~$7.59 |
 | EBS gp3 20 GB (root) + 10 GB (data) | ~$2.40 |
 | 1 public IPv4 đang dùng | ~$3.65 |
-| ECR Public, S3 artifact, CloudFront, CodeBuild 100 phút, CodePipeline 1 pipeline, CloudWatch, Budgets, SNS | $0 trong hạn mức miễn phí hiện hành |
-| **Tổng** | **~$13.6/tháng** |
+| ECR private, S3 artifact, CloudFront, CodeBuild 100 phút, CodePipeline 1 pipeline, CloudWatch, Budgets, SNS | ~$0 trong hạn mức miễn phí hiện hành |
+| **Tổng** | **~$13.6/tháng**, cộng nhiều nhất vài cent nếu image vượt 500 MB |
 
 Lưu ý quan trọng:
 
@@ -48,29 +52,31 @@ Lưu ý quan trọng:
    git push -u origin aws-deploy
    ```
 
-2. Trong AWS Console → **CodePipeline → Settings → Connections**, chọn region `us-east-1`, tạo GitHub connection, chấp nhận quyền và copy ARN (dạng `arn:aws:codeconnections:us-east-1:...`).
+2. Trong AWS Console → **CodePipeline → Settings → Connections**, chọn region `ap-southeast-2`, tạo GitHub connection, chấp nhận quyền và copy ARN (dạng `arn:aws:codeconnections:ap-southeast-2:...`). Nếu bạn đã tạo connection ở region khác, tạo lại ở Sydney; stack không dùng được connection ở region khác.
 3. Cài AWS CLI nếu máy chưa có, rồi chạy `aws configure` với quyền tạo EC2/IAM/S3/CodePipeline/CodeBuild/CodeDeploy/CloudFront/Budgets. Không commit credentials vào repo.
 4. Chọn email nhận cảnh báo chi phí; bạn sẽ cần xác nhận link trong email SNS.
 
 ### 4.2 Tạo SSM parameters cho Admin
 
-Chạy **sau khi stack tồn tại** và **trước lần pipeline đầu tiên**, thay giá trị bằng tài khoản thật của bạn (không ghi vào file):
+Tạo **trước khi tạo stack** là được, vì template chỉ định nghĩa `/smartedu/app-origin`, không định nghĩa hai tham số Admin. Thay giá trị bằng tài khoản thật của bạn; không ghi vào file:
 
 ```bash
-aws ssm put-parameter --region us-east-1 --name /smartedu/admin-email \
+aws ssm put-parameter --region ap-southeast-2 --name /smartedu/admin-email \
   --type String --value 'admin@cua-ban.example'
 
-aws ssm put-parameter --region us-east-1 --name /smartedu/admin-password \
+aws ssm put-parameter --region ap-southeast-2 --name /smartedu/admin-password \
   --type SecureString --value 'MatKhauDaiTu8KyTuTroLen'
 ```
 
-Script `03-application-start.sh` sẽ đọc hai tham số này và gọi `db/admin.js` bên trong container. Nếu chưa có tham số, deployment vẫn tiếp tục nhưng chưa có tài khoản Admin.
+Nếu bạn đã tạo hai tham số này ở region khác, tạo lại ở `ap-southeast-2`. Script `03-application-start.sh` sẽ đọc hai tham số này trong cùng region và gọi `db/admin.js` bên trong container. Nếu chưa có tham số, deployment vẫn tiếp tục nhưng chưa có tài khoản Admin.
 
 ### 4.3 Tạo stack
 
+Quan trọng: chọn **Sydney (`ap-southeast-2`)** ở góc phải Console rồi upload file `infra/cloudformation/smartedu.yaml` **mới nhất** (bản đã đổi sang `AWS::ECR::Repository`). Nếu dùng CLI:
+
 ```bash
 aws cloudformation deploy \
-  --region us-east-1 \
+  --region ap-southeast-2 \
   --stack-name smartedu-demo \
   --template-file infra/cloudformation/smartedu.yaml \
   --capabilities CAPABILITY_IAM \
@@ -82,29 +88,33 @@ aws cloudformation deploy \
       NotificationEmail='email@cua-ban.example'
 ```
 
-Sau khi stack xong: vào email xác nhận subscription SNS, rồi xem tab **Outputs** để lấy `SiteUrl` và `InstancePublicDns`.
+Tick capability **IAM** khi dùng Console. Sau khi stack xong: vào email xác nhận subscription SNS, rồi xem tab **Outputs** để lấy `SiteUrl`, `InstancePublicDns` và `ImageRepositoryUri`.
 
 ### 4.4 Kiểm tra sau deploy
 
-1. Pipeline chạy tự động khi push lên `aws-deploy`. Xem log CodeBuild nếu có lỗi; riêng lỗi ECR login thường do connection/region sai.
+1. Pipeline chạy tự động khi push lên `aws-deploy`. Xem log CodeBuild nếu có lỗi; lỗi ECR login thường do region/connection sai hoặc role CodeBuild thiếu quyền.
 2. Mở `SiteUrl/api/health` → phải trả `{"status":"ok","database":true}`.
 3. Mở `SiteUrl`, đăng nhập bằng Admin đã khai báo ở SSM. Không có sinh viên/sách mẫu vì không chạy seed.
 4. Tạo thử một lớp, một sinh viên, một buổi điểm danh và một lượt mượn/trả để kiểm tra ghi dữ liệu.
-5. Dừng và khởi động lại instance container hoặc chạy lại pipeline; kiểm tra dữ liệu vẫn còn (volume `/var/lib/smartedu`).
+5. Chạy lại pipeline hoặc restart container; kiểm tra dữ liệu vẫn còn (volume `/var/lib/smartedu`).
 6. Vào **Billing → Budgets** xác nhận hai budget `$1` và `$5` đang active.
 
 ## 5. Điểm còn hạn chế
 
 - **Chưa deploy thật**, chưa có bằng chứng chạy trên AWS. Máy chuẩn bị cũng chưa có AWS CLI hoặc `~/.aws`.
+- Image nằm ở **ECR private** trong cùng tài khoản/region; EC2 kéo image bằng instance role. Không public pull, nhưng vẫn không đưa secret hay dữ liệu người dùng thật vào image.
+- Repository ECR phải **rỗng** thì CloudFormation mới xóa được stack. Xóa image trước khi xóa stack (xem mục 6).
 - CloudFront origin là public DNS của EC2; **không stop/start instance** nếu không muốn đổi origin. Muốn tiết kiệm khi nghỉ demo thì xóa stack (và chấp nhận mất dữ liệu trên EBS) hoặc stop instance rồi cập nhật lại origin.
 - Rate limiter vẫn nằm trong memory của một tiến trình; kiến trúc này chỉ đúng với **một instance**.
 - Chưa có backup tự động, custom domain, WAF, ECS, PostgreSQL/RDS, Cognito hay S3 storage adapter. Xem `docs/AWS_MIGRATION.md` cho lộ trình dài hạn.
-- Image public trên ECR Public là **có thể pull công khai**. Không đưa secret hay dữ liệu người dùng thật vào image.
 
 ## 6. Dọn dẹp để tránh tính tiền
 
 ```bash
-aws cloudformation delete-stack --region us-east-1 --stack-name smartedu-demo
+aws ecr batch-delete-image --region ap-southeast-2 \
+  --repository-name smartedu --image-ids imageTag=latest
+
+aws cloudformation delete-stack --region ap-southeast-2 --stack-name smartedu-demo
 ```
 
-Kiểm tra trong EC2 → Volumes và EC2 → Elastic IPs (nếu từng tạo thủ công) để chắc không còn tài nguyên sót. Xóa bucket artifact nếu CloudFormation không xóa do chứa object.
+Nếu `delete-stack` báo repository không rỗng, xóa hết image/tag trong Console ECR rồi chạy lại lệnh xóa stack. Sau đó kiểm tra EC2 → Volumes và EC2 → Elastic IPs (nếu từng tạo thủ công) để chắc không còn tài nguyên sót. Xóa bucket artifact nếu CloudFormation không xóa do bucket còn object.

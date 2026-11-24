@@ -1,6 +1,6 @@
 # Công việc SmartEdu
 
-Cập nhật: 20/11/2026. Đọc [AGENTS.md](AGENTS.md) và [PROGRESS.md](PROGRESS.md) trước khi tiếp tục.
+Cập nhật: 24/11/2026. Đọc [AGENTS.md](AGENTS.md) và [PROGRESS.md](PROGRESS.md) trước khi tiếp tục.
 
 ## Chạy local trên macOS — 20/11/2026
 
@@ -9,15 +9,22 @@ Cập nhật: 20/11/2026. Đọc [AGENTS.md](AGENTS.md) và [PROGRESS.md](PROGRE
 ## A01 — Chuẩn bị AWS trên branch `aws-deploy` — 20/11/2026
 
 - [x] Tạo branch `aws-deploy` từ `main`; giữ các sửa tiến độ của phiên local, chưa đẩy branch lên GitHub.
-- [x] Chốt phương án Free plan + credit, Docker trên EC2 t3.micro, CloudFront HTTPS, ECR Public, CodePipeline/CodeBuild/CodeDeploy, Budgets/SNS; không ECS/Fargate/ALB/RDS; region `us-east-1`.
-- [x] Thêm `Dockerfile`, `.dockerignore`, `buildspec.yml`, `appspec.yml`, `scripts/deploy/*.sh`, `infra/cloudformation/smartedu.yaml`, `db/admin.ts` và `docs/AWS_DEPLOY_GUIDE.md`; cập nhật `docs/AWS_MIGRATION.md`, `docs/IMPLEMENTATION_STATUS.md`, `package.json`.
-- [x] Validate cục bộ: parse YAML, typecheck, lint, 13/13 test, build đều qua; không có Docker/AWS CLI nên chưa build image hay validate/deploy stack. Đã commit trên `aws-deploy`, chưa push.
-- [ ] Push `aws-deploy` lên GitHub khi người dùng duyệt (chưa push trong phiên này).
-- [ ] Cài AWS CLI + config credentials; tạo GitHub CodeStar connection ở `us-east-1` và lấy ARN.
-- [ ] Tạo SSM `/smartedu/admin-email` (String) và `/smartedu/admin-password` (SecureString) trước lần deploy đầu; không lưu giá trị vào repo.
-- [ ] Deploy stack theo `docs/AWS_DEPLOY_GUIDE.md`, xác nhận SNS email, xem CodePipeline chạy và lấy `SiteUrl`.
-- [ ] Nghiệm thu AWS: `/api/health`, đăng nhập Admin, thao tác nghiệp vụ mẫu, dữ liệu còn sau restart/redeploy, Budgets active, kiểm tra hóa đơn public IPv4.
-- [ ] Sau khi duyệt: merge `aws-deploy` vào `main` hoặc giữ riêng; cập nhật trạng thái deploy trong PROGRESS/docs nếu có bằng chứng thực tế.
+- [x] Chốt phương án Free plan + credit, Docker trên EC2 t3.micro, CloudFront HTTPS, CodePipeline/CodeBuild/CodeDeploy, Budgets/SNS; không ECS/Fargate/ALB/RDS. Quyết định ban đầu ECR Public/`us-east-1` đã bị A02 thay thế.
+- [x] Thêm `Dockerfile`, `.dockerignore`, `buildspec.yml`, `appspec.yml`, `scripts/deploy/*.sh`, `infra/cloudformation/smartedu.yaml`, `db/admin.ts` và `docs/AWS_DEPLOY_GUIDE.md`; cập nhật `docs/AWS_MIGRATION.md`, `docs/IMPLEMENTATION_STATUS.md`, `package.json`. Nội dung registry/region đã được A02 sửa.
+- [x] Validate cục bộ lần đầu: parse YAML, typecheck, lint, 13/13 test, build đều qua; không có Docker/AWS CLI nên chưa build image hay validate/deploy stack. Đã commit trên `aws-deploy`, chưa push.
+
+## A02 — Sửa deploy cho Free plan Sydney — 24/11/2026
+
+- [x] Đổi `infra/cloudformation/smartedu.yaml` sang `AWS::ECR::Repository`, IAM managed policy ECR private, biến `ECR_REGION` từ `AWS::Region` và output `ImageRepositoryUri`.
+- [x] Đổi `buildspec.yml` và `scripts/deploy/02-after-install.sh` sang ECR private; thêm `source /opt/smartedu/deploy.env` trong `03-application-start.sh` để hook có `AWS_REGION`.
+- [x] Cập nhật `docs/AWS_DEPLOY_GUIDE.md`, `docs/AWS_MIGRATION.md`, `docs/IMPLEMENTATION_STATUS.md` cho region `ap-southeast-2` và ECR private.
+- [x] Kiểm tra: YAML/shell/`git diff --check`/typecheck/lint/build qua; `npm test` 13/13. Chưa có Docker/AWS CLI nên chưa build image hay `validate-template`.
+- [ ] Upload template mới trong CloudFormation Console tại `ap-southeast-2` và tạo stack (chưa deploy).
+- [ ] Push `aws-deploy` lên GitHub khi người dùng duyệt (hiện vẫn chưa push).
+- [ ] Tạo/xác nhận GitHub connection ở `ap-southeast-2` và lấy ARN; cài AWS CLI/config credentials nếu dùng CLI.
+- [ ] Tạo SSM `/smartedu/admin-email` (String) và `/smartedu/admin-password` (SecureString) ở `ap-southeast-2`; không lưu giá trị vào repo.
+- [ ] Chạy pipeline, xác nhận SNS email, lấy `SiteUrl`; nghiệm thu `/api/health`, login Admin, thao tác mẫu, dữ liệu sau restart/redeploy, Budgets active và hóa đơn public IPv4.
+- [ ] Sau nghiệm thu: merge `aws-deploy` vào `main` hoặc giữ riêng; cập nhật trạng thái deploy thực tế trong PROGRESS/docs.
 
 ## Đồng bộ GitHub
 

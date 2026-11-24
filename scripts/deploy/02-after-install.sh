@@ -3,8 +3,9 @@ set -euo pipefail
 source /opt/smartedu/deploy.env
 source /opt/smartedu/release/image-uri.env
 
-aws ecr-public get-login-password --region "$AWS_REGION" \
-  | docker login --username AWS --password-stdin public.ecr.aws
+ECR_REGISTRY="${IMAGE_URI%%/*}"
+aws ecr get-login-password --region "$AWS_REGION" \
+  | docker login --username AWS --password-stdin "$ECR_REGISTRY"
 docker pull "$IMAGE_URI:latest"
 
 APP_ORIGIN=$(aws ssm get-parameter \

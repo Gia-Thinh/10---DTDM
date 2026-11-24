@@ -1,6 +1,6 @@
 # Tiến độ SmartEdu
 
-Cập nhật: 20/11/2026 — giờ Việt Nam.
+Cập nhật: 24/11/2026 — giờ Việt Nam.
 
 ## A01 — Chuẩn bị source/IaC/pipeline AWS trên branch riêng — 20/11/2026
 
@@ -14,7 +14,17 @@ Cập nhật: 20/11/2026 — giờ Việt Nam.
 - Chi phí ước tính ~$13.6/tháng (EC2 $7.59 + EBS $2.40 + public IPv4 $3.65; các dịch vụ còn lại trong hạn free). Không có tài nguyên AWS nào được tạo; không có secret/credentials được ghi vào file.
 - Lỗi/điểm còn lại: chưa test Docker build, chưa `aws cloudformation validate-template`, chưa deploy; SSM parameters `/smartedu/admin-email` và `/smartedu/admin-password` do người dùng tạo lúc deploy; GitHub connection ARN chưa có; branch chưa push; local server vẫn chạy (API PID 27306 cổng 3001, Vite PID 27307 cổng 5173; health ok, web 200) và không bị ảnh hưởng.
 - Đã commit toàn bộ thay đổi trên branch `aws-deploy` (17 file); working tree sạch, **chưa push**. Không đẩy lên GitHub vì người dùng chỉ yêu cầu chuẩn bị, chưa deploy.
-- Bước tiếp theo: nếu người dùng đồng ý deploy thật → cài AWS CLI, cấu hình credentials, push `aws-deploy`, tạo GitHub connection + SSM parameters, deploy stack theo `docs/AWS_DEPLOY_GUIDE.md`, rồi kiểm tra health/login/persistence/billing. Nếu chỉ muốn giữ bản chuẩn bị → push branch khi sẵn sàng, merge vào `main` sau khi đã duyệt.
+- Bước tiếp theo ban đầu: nếu người dùng đồng ý deploy thật → cài AWS CLI, cấu hình credentials, push `aws-deploy`, tạo GitHub connection + SSM parameters, deploy stack theo `docs/AWS_DEPLOY_GUIDE.md`, rồi kiểm tra health/login/persistence/billing. Phần ECR Public/`us-east-1` trong A01 đã bị A02 thay thế; giữ lại đây làm lịch sử, không dùng làm hướng dẫn hiện tại.
+
+## A02 — Chuyển deploy sang region Free plan và ECR private — 24/11/2026
+
+- Ngữ cảnh/lỗi: người dùng tạo stack trong CloudFormation Console tại `ap-southeast-2` gặp `Template format error: Unrecognized resource types: [AWS::ECR::PublicRepository]`. Popup xác nhận tài khoản Free plan bị gắn Sydney; muốn dùng `us-east-1` phải nâng Paid plan. Quyết định mới: **giữ `ap-southeast-2`, đổi sang ECR private**, không nâng Paid plan. A02 thay thế phần ECR Public/`us-east-1` của A01.
+- Research: resource CloudFormation `AWS::ECR::PublicRepository` chỉ hỗ trợ `us-east-1`; ECR private có 500 MB/tháng miễn phí trong 12 tháng; EC2/EBS/S3/CloudFront/ECR/CodeBuild/CodePipeline/CodeDeploy/CloudFormation/SNS/Budgets/SSM/IAM nằm trong Free plan. Chi phí ước tính vẫn ~$13.6/tháng, cộng nhiều nhất vài cent nếu image vượt hạn lưu trữ ECR.
+- File đổi: `infra/cloudformation/smartedu.yaml` (`AWS::ECR::Repository`, IAM managed policy ECR private, `ECR_REGION` lấy từ `AWS::Region`, output `ImageRepositoryUri`), `buildspec.yml` (login/push ECR private), `scripts/deploy/02-after-install.sh` (login registry suy từ `IMAGE_URI`), `scripts/deploy/03-application-start.sh`, `docs/AWS_DEPLOY_GUIDE.md`, `docs/AWS_MIGRATION.md`, `docs/IMPLEMENTATION_STATUS.md`, PROGRESS/TODO.
+- Sửa thêm: `03-application-start.sh` trước đó chỉ source `image-uri.env` nên hook `ApplicationStart` không có `AWS_REGION` để đọc SSM Admin; đã thêm `source /opt/smartedu/deploy.env`.
+- Kiểm tra đã chạy: `ruby -ryaml` parse 3 file YAML qua; `bash -n` cho 5 script qua; `git diff --check` qua; `npm run typecheck`, `npm run lint`, `npm run build` exit 0; `npm test` 13/13 pass; grep rà soát chỉ còn `ECR Public`/`us-east-1` trong phần giải thích lịch sử của docs, không còn trong template/buildspec/script.
+- Lỗi/điểm còn lại: máy vẫn chưa có AWS CLI/`~/.aws`, chưa build Docker, chưa `aws cloudformation validate-template`, chưa deploy thật; branch `aws-deploy` vẫn chưa push. Server local cũ đã dừng, không ảnh hưởng typecheck/lint/test/build. Connection/SSM nếu đã tạo ở region khác phải tạo lại ở `ap-southeast-2`. Repository ECR phải rỗng trước khi xóa stack. Không có secret hay credential nào được ghi vào repo.
+- Bước tiếp theo: trong Console chọn Sydney, upload `infra/cloudformation/smartedu.yaml` bản mới, tạo GitHub connection + SSM Admin ở Sydney, tạo stack; push `aws-deploy` để pipeline có source. Sau deploy kiểm tra `SiteUrl/api/health`, đăng nhập Admin, persistence sau restart/redeploy, Budgets và hóa đơn public IPv4.
 
 ## Chạy local trên macOS — 20/11/2026
 
@@ -22,8 +32,8 @@ Cập nhật: 20/11/2026 — giờ Việt Nam.
 - Máy ban đầu không có node/npm. `brew install node` đã bị hủy sau ~42 phút vì macOS 12 Monterey không có bottle Homebrew: 34 gói phải build từ source (llvm, rust, python@3.15…). Trước khi hủy, brew kịp nâng pkgconf 3.0.11, ca-certificates 2026-11-05, mpdecimal 4.0.1; openssl@4 vẫn 4.0.3. Không còn tiến trình brew.
 - Node global được cài từ tarball chính thức `node-v24.22.1-darwin-x64.tar.xz` (đã đối chiếu SHA-256 với SHASUMS256.txt), giải nén tại `/usr/local/lib/node-v24.22.1-darwin-x64`; symlink `node`/`npm`/`npx`/`corepack` trong `/usr/local/bin`. Fresh zsh login: node v24.22.1, npm 11.19.1, `node:sqlite` dùng được. Node này không do Homebrew quản lý; `brew list node` trống.
 - Đã chạy `npm install` (261 packages; cảnh báo ESLint 9 deprecated, 7 moderate vulnerabilities, esbuild install-script chưa approve nhưng binary có sẵn và Vite chạy được), sau đó `npm run setup` → migration và seed xong, database tại `.data/smartedu.sqlite`. Không reset/ghi đè dữ liệu demo.
-- Server đang chạy detached: lệnh `nohup npm run dev > .data/dev-server.log 2>&1 < /dev/null &`, launcher PID 27290, API PID 27306 cổng 3001, Vite PID 27307 cổng 5173. Lần trước dùng background shell tool bị timeout 10 giây và làm server tắt; giờ không dùng cách đó. Kiểm tra: `curl http://127.0.0.1:5173/api/health` trả `{"status":"ok","database":true}`; trang web HTTP 200.
-- Dừng server: `kill 27306 27307` (hoặc kill launcher/tree). Khởi động lại bằng lệnh nohup ở trên từ thư mục dự án; phiên sau phải kiểm tra lại port/process, không coi PID cũ là bằng chứng server còn sống.
+- Lần chạy local trước dùng lệnh `nohup npm run dev > .data/dev-server.log 2>&1 < /dev/null &` với launcher PID 27290, API PID 27306 cổng 3001, Vite PID 27307 cổng 5173; lúc đó health trả `{"status":"ok","database":true}` và trang web HTTP 200. Lần trước dùng background shell tool bị timeout 10 giây và làm server tắt; giờ không dùng cách đó.
+- Tại lần kiểm tra 24/11, `ps -p 27306,27307` không còn process, `lsof` không thấy listener 3001/5173 và `curl http://127.0.0.1:5173/api/health` trả ECONNREFUSED. Không coi server local đang chạy. Khởi động lại bằng lệnh nohup ở trên từ thư mục dự án, rồi kiểm tra PID/port mới; dừng bằng `kill` các PID mới. DB demo tại `.data/smartedu.sqlite` không bị thay đổi bởi tác vụ AWS này.
 - Chưa chạy typecheck/lint/build/test trong lượt này vì không đổi mã nguồn. Bước tiếp theo: người dùng test demo theo docs/DEMO_GUIDE.md (N01); nếu có lỗi cụ thể thì xử lý. Phần hoãn giữ nguyên theo docs/IMPLEMENTATION_STATUS.md.
 
 ## G03 — Xác nhận liên kết và đồng bộ GitHub
@@ -62,7 +72,7 @@ Cập nhật: 20/11/2026 — giờ Việt Nam.
 - Tài khoản demo: xem LOCAL_SETUP.md; không ghi mật khẩu/secret trong checkpoint.
 - Kết quả mới nhất: typecheck, lint, build và 13/13 API test đã qua; database integrity ok, không lỗi khóa ngoại. UI đã kiểm tra nút xóa/xác nhận/Hủy ở hai form; không xóa dữ liệu demo qua UI.
 - Bước tiếp theo: người dùng chạy DEMO_GUIDE, agent sửa lỗi/phản hồi cụ thể nếu có. Công việc kiểm thử bổ sung và bảo trì không chặn demo nằm ở N01–N04 trong TODO.
-- Phần hoãn: quên mật khẩu/email/thông báo/mobile/AWS và các mục chi tiết trong docs/IMPLEMENTATION_STATUS.md. Không coi các mục hoãn là đã code.
+- Phần hoãn: quên mật khẩu/email/thông báo/mobile và các mục chi tiết trong docs/IMPLEMENTATION_STATUS.md. AWS thực tế vẫn chưa deploy; A01/A02 chỉ chuẩn bị source/IaC/pipeline. Không coi các mục hoãn là đã code.
 
 ## Kiểm tra lỗi không hiển thị dữ liệu — 19/11/2026
 
@@ -175,5 +185,6 @@ Nghiệp vụ demo chính đã có. Các phần kiểm thử chưa bao phủ h�
 | 15/11/2026 | T14 | Tài liệu bàn giao, phần hoãn, hướng AWS và checkpoint hoàn thành demo |
 | 19/11/2026 | R01–R03 | Khởi động lại server, xác nhận dữ liệu/health/login, 7/7 test qua; thêm launcher Windows và xác định email đăng nhập trong ảnh không khớp seed |
 | 19/11/2026 | D04–D06 | Thêm xóa tại form chỉnh sửa, migration 002, bảo toàn lịch sử, backup DB, 13/13 test và build/typecheck/lint qua; kiểm tra UI, server mới phiên 41504 |
+| 24/11/2026 | A02 | CloudFormation báo lỗi ECR Public tại Sydney; đổi sang ECR private, cập nhật docs/script; YAML/shell/diff/typecheck/lint/build/test 13/13 qua; vẫn chưa deploy |
 
 

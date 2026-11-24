@@ -1,9 +1,8 @@
 version: 0.2
 
-env:
-  variables:
-    ECR_PUBLIC_REGION: us-east-1
-
+# ECR_REPOSITORY and ECR_REGION are supplied by the CodeBuild project
+# (CloudFormation parameters). The account's private registry stays in the
+# project region because the AWS Free plan is limited to one region.
 phases:
   install:
     commands:
@@ -21,8 +20,10 @@ phases:
   build:
     commands:
       - npm run build
-      - aws ecr-public get-login-password --region "$ECR_PUBLIC_REGION" | docker login --username AWS --password-stdin public.ecr.aws
-      - IMAGE_URI=$(aws ecr-public describe-registries --region "$ECR_PUBLIC_REGION" --query 'registries[0].registryUri' --output text)/$ECR_REPOSITORY
+      - AWS_ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+      - ECR_REGISTRY="$AWS_ACCOUNT_ID.dkr.ecr.$ECR_REGION.amazonaws.com"
+      - aws ecr get-login-password --region "$ECR_REGION" | docker login --username AWS --password-stdin "$ECR_REGISTRY"
+      - IMAGE_URI=$(aws ecr describe-repositories --region "$ECR_REGION" --repository-names "$ECR_REPOSITORY" --query 'repositories[0].repositoryUri' --output text)
       - echo "Building $IMAGE_URI:latest"
       - docker build -t "$IMAGE_URI:latest" .
       - docker push "$IMAGE_URI:latest"

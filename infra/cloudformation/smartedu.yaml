@@ -1,14 +1,15 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Description: >-
-  SmartEdu demo: one EC2 instance running the Docker image, ECR Public registry,
-  CloudFront HTTPS front door, and a GitHub -> CodeBuild -> CodeDeploy pipeline.
+  SmartEdu demo: one EC2 instance running the Docker image, a private ECR
+  repository in the stack region, CloudFront HTTPS front door, and a
+  GitHub -> CodeBuild -> CodeDeploy pipeline.
   Designed for an AWS Free plan account with credits; no ALB, no Fargate, no RDS.
-  Deploy in us-east-1.
+  Deploy in the account's Free-plan region (this account: ap-southeast-2).
 
 Parameters:
   GitHubConnectionArn:
     Type: String
-    Description: ARN of an existing CodeStar Connections GitHub connection in us-east-1.
+    Description: ARN of an existing CodeStar Connections GitHub connection in the same region as this stack.
   GitHubOwner:
     Type: String
     Default: Gia-Thinh
@@ -104,7 +105,7 @@ Resources:
 
   # ---------- Registry and artifacts ----------
   ImageRepository:
-    Type: AWS::ECR::PublicRepository
+    Type: AWS::ECR::Repository
     Properties:
       RepositoryName: smartedu
 
@@ -136,7 +137,7 @@ Resources:
             Action: sts:AssumeRole
       ManagedPolicyArns:
         - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
-        - arn:aws:iam::aws:policy/AmazonElasticContainerRegistryPublicReadOnly
+        - arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly
         - arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy
       Policies:
         - PolicyName: SmartEduDeployAccess
@@ -159,12 +160,6 @@ Resources:
               # Required to read /smartedu/admin-password as an SSM SecureString.
               - Effect: Allow
                 Action: kms:Decrypt
-                Resource: '*'
-              # The AWS read-only ECR Public policy omits these pull actions.
-              - Effect: Allow
-                Action:
-                  - ecr-public:GetDownloadUrlForLayer
-                  - ecr-public:BatchGetImage
                 Resource: '*'
 
   InstanceProfile:
@@ -289,7 +284,7 @@ Resources:
               Service: codebuild.amazonaws.com
             Action: sts:AssumeRole
       ManagedPolicyArns:
-        - arn:aws:iam::aws:policy/AmazonElasticContainerRegistryPublicPowerUser
+        - arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryPowerUser
         - arn:aws:iam::aws:policy/CloudWatchLogsFullAccess
       Policies:
         - PolicyName: SmartEduBuildArtifacts
@@ -385,8 +380,8 @@ Resources:
         EnvironmentVariables:
           - Name: ECR_REPOSITORY
             Value: !Ref ImageRepository
-          - Name: ECR_PUBLIC_REGION
-            Value: us-east-1
+          - Name: ECR_REGION
+            Value: !Ref AWS::Region
 
   # ---------- CodeDeploy ----------
   DeploymentApplication:
@@ -527,11 +522,9 @@ Outputs:
   SiteUrl:
     Description: Public HTTPS URL for the demo
     Value: !Sub 'https://${Distribution.DomainName}'
-  ImageRepositoryName:
-    Description: >-
-      ECR Public repository name. Prefix it with the registry URI returned by
-      `aws ecr-public describe-registries --region us-east-1 --query registries[0].registryUri --output text`.
-    Value: !Ref ImageRepository
+  ImageRepositoryUri:
+    Description: Private ECR repository URI in the stack region
+    Value: !Sub '${AWS::AccountId}.dkr.ecr.${AWS::Region}.amazonaws.com/${ImageRepository}'
   InstancePublicDns:
     Description: EC2 public DNS used as the CloudFront origin (changes if the instance is stopped or replaced)
     Value: !GetAtt AppInstance.PublicDnsName

@@ -1,5 +1,6 @@
 #!/bin/bash
 set -euo pipefail
+source /opt/smartedu/deploy.env
 source /opt/smartedu/release/image-uri.env
 
 docker run -d \

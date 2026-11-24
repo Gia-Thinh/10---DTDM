@@ -20,7 +20,7 @@ Frontend React/Vite gọi API bằng đường dẫn cấu hình. Express routes
 ## Đã chuẩn bị trong source và repo
 
 - `Dockerfile` + `.dockerignore`: build Node 24, runtime migrate rồi chạy server, healthcheck `/api/health`, không đóng gói runtime data/secrets.
-- `infra/cloudformation/smartedu.yaml`: EC2 t3.micro + 2 EBS, ECR Public, S3 artifact, CloudFront HTTPS, IAM, CodeBuild/CodeDeploy/CodePipeline, SNS + AWS Budgets. Không dùng Fargate/ALB/RDS.
+- `infra/cloudformation/smartedu.yaml`: EC2 t3.micro + 2 EBS, ECR private trong cùng region, S3 artifact, CloudFront HTTPS, IAM, CodeBuild/CodeDeploy/CodePipeline, SNS + AWS Budgets. Không dùng Fargate/ALB/RDS. Dùng ECR private vì Free plan bị gắn với `ap-southeast-2` và resource CloudFormation ECR Public chỉ hỗ trợ `us-east-1`.
 - `buildspec.yml`, `appspec.yml`, `scripts/deploy/*.sh`: test/build/push image và deploy rolling trên một instance.
 - `db/admin.ts`: tạo Admin đầu tiên từ SSM parameter; production **không chạy seed demo**.
 - API, nghiệp vụ, truy cập database và file storage có module riêng.
@@ -40,7 +40,7 @@ Frontend React/Vite gọi API bằng đường dẫn cấu hình. Express routes
 7. Chuyển dữ liệu sau sao lưu: xuất users/classes/enrollments trước, rồi buổi/snapshot/attendance/audit, sách/bản/loans/renewals. Đối chiếu row counts, khóa ngoại, unique constraints, tồn kho và số đếm trước/sau. Quyết định có hủy toàn bộ auth_sessions khi chuyển hay giữ theo thời hạn.
 8. Thay `LocalFileStorage` bằng S3 storage. Interface hiện đồng bộ; đổi sang async và await các routes upload. Chuyển dữ liệu ảnh cũ, cập nhật URL và cơ chế truy cập ảnh; không đặt AWS access keys trong frontend. Thay mount `/uploads` nếu dùng URL S3/CDN.
 9. Nếu dùng Cognito, bỏ luồng mật khẩu local cho tài khoản chuyển đổi theo kế hoạch rõ ràng, xác minh token và ánh xạ subject với user/profile. Backend tiếp tục kiểm tra quyền tài nguyên; không tin role từ client. Cần thiết kế migration tài khoản, không tự coi hash scrypt local là mật khẩu có thể nhập thẳng vào provider.
-10. Với bản demo Free plan: làm theo [AWS_DEPLOY_GUIDE.md](AWS_DEPLOY_GUIDE.md) — tạo GitHub connection, SSM parameter cho Admin, deploy template ở `us-east-1`, rồi đẩy nhánh `aws-deploy`. Migrate chạy tự động lúc container start; Admin được tạo từ SSM; không chạy demo seed. Chi phí ước tính ~$13.6/tháng chủ yếu là EC2/EBS/public IPv4 và được trừ vào credit trong hạn Free plan.
+10. Với bản demo Free plan: làm theo [AWS_DEPLOY_GUIDE.md](AWS_DEPLOY_GUIDE.md) — đẩy nhánh `aws-deploy`, tạo GitHub connection và SSM parameter trong region Free plan (tài khoản hiện tại `ap-southeast-2`), rồi deploy template ở chính region đó. Migrate chạy tự động lúc container start; Admin được tạo từ SSM; không chạy demo seed. Chi phí ước tính ~$13.6/tháng chủ yếu là EC2/EBS/public IPv4 và được trừ vào credit trong hạn Free plan.
 11. Khi mở rộng production: bổ sung backup EBS/snapshot, custom domain + ACM, WAF, secrets manager, log/metric/alarm tập trung, rate limiter dùng chung và thanh toán/dọn dẹp tài nguyên. Chuyển sang RDS PostgreSQL và S3 storage chỉ khi đã làm xong các bước 6–9 ở trên; không coi việc deploy một instance SQLite là xong phần cloud.
 
 ## Kiểm tra sau chuyển đổi
