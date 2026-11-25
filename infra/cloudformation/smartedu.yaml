@@ -444,6 +444,20 @@ Resources:
           Value: smartedu-app
           Type: KEY_AND_VALUE
 
+  # A fresh deployment group has no previous ApplicationStop pointer. The old
+  # group is kept so CloudFormation does not have to delete deployment history.
+  DeploymentGroupV2:
+    Type: AWS::CodeDeploy::DeploymentGroup
+    Properties:
+      ApplicationName: !Ref DeploymentApplication
+      DeploymentGroupName: smartedu-ec2-v2
+      ServiceRoleArn: !GetAtt CodeDeployServiceRole.Arn
+      DeploymentConfigName: CodeDeployDefault.AllAtOnce
+      Ec2TagFilters:
+        - Key: Name
+          Value: smartedu-app
+          Type: KEY_AND_VALUE
+
   # ---------- Pipeline ----------
   Pipeline:
     Type: AWS::CodePipeline::Pipeline
@@ -482,7 +496,7 @@ Resources:
                 Version: '1'
               Configuration:
                 ApplicationName: !Ref DeploymentApplication
-                DeploymentGroupName: !Ref DeploymentGroup
+                DeploymentGroupName: !Ref DeploymentGroupV2
               InputArtifacts:
                 - Name: SourceArtifact
 

@@ -121,7 +121,9 @@ Nếu stack đang ở `ROLLBACK_COMPLETE`, CloudFormation không update được
 
 ### 4.5 Khi Deploy đỏ
 
-Mở **CodeDeploy → Deployments → deployment gần nhất → Events** để xem hook nào lỗi. Các lỗi thường gặp:
+Mở **CodeDeploy → Deployments → deployment gần nhất → Events** để xem hook nào lỗi. Nếu cần vào EC2, dùng **SSM Session Manager** thay vì EC2 Instance Connect: Security Group không mở port 22, nhưng instance role đã có `AmazonSSMManagedInstanceCore`. Trong **EC2 → Connect**, chọn thẻ **SSM Session Manager** → **Connect**.
+
+Các lỗi thường gặp:
 
 - **No instances available**: CodeDeploy agent chưa đăng ký. Kiểm tra trên EC2 bằng EC2 Instance Connect:
 
@@ -131,7 +133,7 @@ Mở **CodeDeploy → Deployments → deployment gần nhất → Events** để
   sudo tail -n 50 /var/log/cloud-init-output.log
   ```
 
-- **`ApplicationStop` failed sau 0 giây**: deployment đầu tiên chưa có bản deploy thành công trước đó để lấy script `ApplicationStop`, nên hook này fail và toàn bộ deployment bị skip. Template/appspec mới đã bỏ hook này; container cũ được thay trong `ApplicationStart`. Nếu vẫn thấy lỗi, bạn đang dùng artifact cũ — push commit mới rồi **Release change**, đừng **Retry deployment** cũ.
+- **`ApplicationStop` failed sau 0 giây**: CodeDeploy lấy script `ApplicationStop` từ deployment trước. Group cũ `smartedu-ec2` đã có con trỏ tới một deployment fail, nên mọi deployment sau vẫn chạy lại script đó dù appspec mới đã bỏ hook. Template mới tạo thêm group `smartedu-ec2-v2` không có lịch sử và pipeline dùng group này; lần deploy đầu của group mới sẽ bỏ qua `ApplicationStop`. Cần **Update stack** bằng template mới rồi **Release change**; không **Retry deployment** cũ.
 - **`/opt/smartedu/deploy.env` is missing**: userdata chưa chạy xong hoặc lỗi trước bước ghi file. Xem `cloud-init-output.log`; có thể phải thay instance hoặc chạy lại userdata.
 - **Docker build lỗi hoặc bị kill**: kiểm tra swap và RAM:
 

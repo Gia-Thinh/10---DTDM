@@ -1,6 +1,6 @@
 # Công việc SmartEdu
 
-Cập nhật: 25/11/2026 — bổ sung A05/A06/A07/A08. Đọc [AGENTS.md](AGENTS.md) và [PROGRESS.md](PROGRESS.md) trước khi tiếp tục.
+Cập nhật: 25/11/2026 — bổ sung A05/A06/A07/A08/A09. Đọc [AGENTS.md](AGENTS.md) và [PROGRESS.md](PROGRESS.md) trước khi tiếp tục.
 
 ## Chạy local trên macOS — 20/11/2026
 
@@ -81,6 +81,16 @@ Cập nhật: 25/11/2026 — bổ sung A05/A06/A07/A08. Đọc [AGENTS.md](AGENT
 - [ ] Người dùng **Update stack** bằng template mới tại `ap-southeast-2`, push commit mới và bấm **Release change** (không Retry deployment cũ).
 - [ ] Theo dõi CodeDeploy: instance phải ở trạng thái healthy, build image trên EC2 thành công, container `smartedu` chạy và `/api/health` trả ok.
 - [ ] Kiểm tra đăng nhập Admin, persistence sau deploy/restart và Budgets.
+
+## A09 — Reset ApplicationStop bằng deployment group mới — 25/11/2026
+
+- [x] Xác nhận artifact mới trên GitHub không còn hook `ApplicationStop` nhưng deployment vẫn fail tại hook cũ.
+- [x] Thêm `DeploymentGroupV2` (`smartedu-ec2-v2`) không có lịch sử; pipeline dùng group mới, giữ group cũ.
+- [x] Ghi chú dùng **SSM Session Manager** để vào EC2 vì port 22 chưa mở.
+- [x] Cập nhật docs/PROGRESS, kiểm tra YAML/resource-spec và `git diff --check`.
+- [ ] Push commit, **Update stack**, bấm **Release change**.
+- [ ] Xác nhận deployment mới bắt đầu từ `BeforeInstall`, không còn `ApplicationStop`.
+- [ ] Nếu `BeforeInstall`/`AfterInstall`/`ApplicationStart` lỗi: lấy log qua SSM Session Manager và sửa tiếp.
 
 ## Đồng bộ GitHub
 

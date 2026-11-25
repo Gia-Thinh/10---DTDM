@@ -89,6 +89,16 @@ Cập nhật: 24/11/2026 — giờ Việt Nam.
 - Bước tiếp theo: người dùng **Update stack** bằng template mới tại `ap-southeast-2`, bấm **Release change**, theo dõi CodeDeploy; nếu Deploy đỏ, gửi event/hook lỗi để sửa tiếp.
 - Lỗi thực tế gặp sau đó: deployment `d-ME4TD4OZL` fail tại `ApplicationStop` sau 0 giây, các bước sau bị skip. Đã bỏ hook `ApplicationStop` và xóa script no-op; cần push commit mới rồi Release change, không bấm Retry deployment cũ.
 
+## A09 — Reset ApplicationStop bằng deployment group mới — 25/11/2026
+
+- Hiện tượng: deployment `d-KQLT16IP9` (artifact mới, `appspec.yml` trên GitHub đã bỏ `ApplicationStop`) vẫn fail tại `ApplicationStop` sau 0 giây; các bước sau skip. Console không hiển thị error code.
+- Nguyên nhân: CodeDeploy chạy `ApplicationStop` từ deployment trước đó. Group `smartedu-ec2` đã có con trỏ tới deployment fail trước, nên script cũ vẫn được gọi dù revision mới không còn hook.
+- Xử lý: thêm resource `DeploymentGroupV2` tên `smartedu-ec2-v2`, cùng application/service role/tag filter, không có lịch sử deployment; pipeline chuyển sang dùng group này. Giữ group cũ để CloudFormation không phải xóa lịch sử.
+- Kết nối EC2: port 22 chưa mở nên EC2 Instance Connect không dùng được; chuyển sang **SSM Session Manager** (instance role đã có `AmazonSSMManagedInstanceCore`).
+- File đổi: `infra/cloudformation/smartedu.yaml`, `docs/AWS_DEPLOY_GUIDE.md`, PROGRESS/TODO.
+- Kiểm tra: parse YAML + quét property CloudFormation qua; `git diff --check` qua.
+- Bước tiếp theo: push commit, **Update stack**, **Release change**; deployment mới phải bắt đầu từ `BeforeInstall` (ApplicationStop được bỏ qua). Nếu `BeforeInstall`/`AfterInstall` lỗi, lấy log qua SSM.
+
 ## Chạy local trên macOS — 20/11/2026
 
 - Yêu cầu: người dùng cần bản Node global và chạy demo local trên máy macOS 12 (Intel) tại `/Users/congphan/Documents/DTDM/10---DTDM` — đây là vị trí source hiện tại trên máy này; bản Windows `C:\Mon_Hoc\DienToanDamMay\web\SmartEdu` trong các checkpoint cũ không còn dùng ở đây.
@@ -255,5 +265,6 @@ Nghiệp vụ demo chính đã có. Các phần kiểm thử chưa bao phủ h�
 | 25/11/2026 | A06 | CloudFront từ chối tài khoản chưa xác minh; thêm `EnableCloudFront` (mặc định false), chạy HTTP tạm trên EC2, cookie secure theo origin, static check qua |
 | 25/11/2026 | A07 | Pipeline Build fail do quota CodeBuild tài khoản bằng 0; xác nhận local pass, ghi hướng dẫn Service Quotas/Support, chưa deploy được |
 | 25/11/2026 | A08 | Chuyển pipeline sang Source → CodeDeploy, EC2 tự build Docker image; thêm swap, sửa scripts/appspec/template; static check qua, chờ deploy thật |
+| 25/11/2026 | A09 | Deployment mới vẫn fail ApplicationStop do con trỏ deployment cũ; thêm group `smartedu-ec2-v2`, pipeline dùng group mới; static check qua |
 
 
