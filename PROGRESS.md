@@ -64,6 +64,15 @@ Cập nhật: 24/11/2026 — giờ Việt Nam.
 - Điểm còn lại: stack hiện lại rollback do CloudFront; phải xóa stack rồi tạo lại bằng template mới. Muốn HTTPS phải mở AWS Support case xin xác minh CloudFront, sau đó update stack với `EnableCloudFront=true`.
 - Bước tiếp theo: xóa stack `smartedu-demo`, tạo lại với `EnableCloudFront=false`; push `aws-deploy` để pipeline chạy; kiểm tra `SiteUrl/api/health` qua HTTP, đăng nhập Admin, persistence và Budgets.
 
+## A07 — CodeBuild quota tài khoản bằng 0 — 25/11/2026
+
+- Trạng thái pipeline: Source thành công (commit `f968e9d`), Build `BuildAndPushImage` thất bại, Deploy `DeployToEC2` chưa chạy.
+- Lỗi Build: `Error calling startBuild: Cannot have more than 0 builds in queue for the account` (`AccountLimitExceededException`, Request ID `40e2414c-436e-4ec6-ae3a-035e860eb772`). Đây là quota CodeBuild cấp tài khoản bằng 0, thường gặp ở tài khoản AWS mới/Free plan; build chưa được khởi động nên không có log thực thi.
+- Hệ quả: EC2 nhận `ERR_CONNECTION_REFUSED` trên cổng 80 vì chưa có image/container nào được deploy. Security Group và instance vẫn hoạt động (kết nối bị từ chối, không timeout).
+- Kiểm tra local lại: `npm run typecheck`, `npm run lint`, `npm test` (13/13 pass), `npm run build` đều qua; `npm ci --dry-run` đọc lockfile thành công. Không phải lỗi mã nguồn.
+- File đổi: `docs/AWS_DEPLOY_GUIDE.md` (mục xử lý quota CodeBuild), PROGRESS/TODO. Không đổi template hay mã ứng dụng.
+- Bước tiếp theo: người dùng kiểm tra Service Quotas → CodeBuild và mở AWS Support case xin bật CodeBuild/tăng quota builds-in-queue lên 1 tại `ap-southeast-2`; sau khi được duyệt bấm **Release change**. Nếu AWS không bật, chuyển sang phương án build Docker trên EC2 qua CodeDeploy (không dùng CodeBuild).
+
 ## Chạy local trên macOS — 20/11/2026
 
 - Yêu cầu: người dùng cần bản Node global và chạy demo local trên máy macOS 12 (Intel) tại `/Users/congphan/Documents/DTDM/10---DTDM` — đây là vị trí source hiện tại trên máy này; bản Windows `C:\Mon_Hoc\DienToanDamMay\web\SmartEdu` trong các checkpoint cũ không còn dùng ở đây.
@@ -228,5 +237,6 @@ Nghiệp vụ demo chính đã có. Các phần kiểm thử chưa bao phủ h�
 | 24/11/2026 | A04 | Budget báo property `Amount` sai cấp; chuyển sang `BudgetLimit.Amount/Unit`, quét toàn template theo resource spec chính thức qua |
 | 25/11/2026 | A05 | CodeBuild báo image AL2023 không hỗ trợ LINUX_CONTAINER/SMALL; đổi sang `aws/codebuild/standard:7.0`, static check template qua |
 | 25/11/2026 | A06 | CloudFront từ chối tài khoản chưa xác minh; thêm `EnableCloudFront` (mặc định false), chạy HTTP tạm trên EC2, cookie secure theo origin, static check qua |
+| 25/11/2026 | A07 | Pipeline Build fail do quota CodeBuild tài khoản bằng 0; xác nhận local pass, ghi hướng dẫn Service Quotas/Support, chưa deploy được |
 
 

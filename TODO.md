@@ -1,6 +1,6 @@
 # Công việc SmartEdu
 
-Cập nhật: 25/11/2026 — bổ sung A05/A06. Đọc [AGENTS.md](AGENTS.md) và [PROGRESS.md](PROGRESS.md) trước khi tiếp tục.
+Cập nhật: 25/11/2026 — bổ sung A05/A06/A07. Đọc [AGENTS.md](AGENTS.md) và [PROGRESS.md](PROGRESS.md) trước khi tiếp tục.
 
 ## Chạy local trên macOS — 20/11/2026
 
@@ -59,6 +59,15 @@ Cập nhật: 25/11/2026 — bổ sung A05/A06. Đọc [AGENTS.md](AGENTS.md) v�
 - [ ] Người dùng xóa stack rollback, tạo lại với `EnableCloudFront=false`, rồi push `aws-deploy`.
 - [ ] Mở AWS Support case xin xác minh CloudFront (kèm nguyên văn lỗi và Request ID); sau khi được xác minh, update stack với `EnableCloudFront=true` để bật HTTPS.
 - [ ] Kiểm tra `SiteUrl/api/health`, đăng nhập Admin, persistence và Budgets ở chế độ HTTP tạm.
+
+## A07 — CodeBuild quota tài khoản bằng 0 — 25/11/2026
+
+- [x] Xác định Build fail do `AccountLimitExceededException: Cannot have more than 0 builds in queue`, không phải lỗi template/mã nguồn.
+- [x] Chạy lại local: typecheck, lint, 13/13 test, build, `npm ci --dry-run` đều qua.
+- [x] Ghi mục xử lý quota trong `docs/AWS_DEPLOY_GUIDE.md` và checkpoint PROGRESS.
+- [ ] Người dùng kiểm tra **Service Quotas → CodeBuild** và mở AWS Support case xin bật CodeBuild/tăng quota builds-in-queue lên 1 tại `ap-southeast-2`.
+- [ ] Sau khi AWS duyệt: bấm **Release change**, chờ Build và Deploy xanh.
+- [ ] Nếu AWS không bật CodeBuild: chuyển pipeline sang build Docker trực tiếp trên EC2 qua CodeDeploy (không dùng CodeBuild).
 
 ## Đồng bộ GitHub
 

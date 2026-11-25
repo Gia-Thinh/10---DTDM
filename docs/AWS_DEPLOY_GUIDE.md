@@ -103,6 +103,12 @@ Nếu gặp lỗi `Encountered unsupported properties in {/Budget}: [Amount]`, t
 
 Nếu gặp lỗi `AWS CodeBuild curated image is not supported for projects with environment type LINUX_CONTAINER and compute type BUILD_GENERAL1_SMALL`, template cũ dùng image `amazonlinux2023-x86_64-standard:5.0`. Bản mới dùng `aws/codebuild/standard:7.0` — Ubuntu 22.04, có Node 24 mặc định và hỗ trợ `LINUX_CONTAINER` + `BUILD_GENERAL1_SMALL`.
 
+Nếu pipeline báo `Error calling startBuild: Cannot have more than 0 builds in queue for the account` (`AccountLimitExceededException`), đây là **quota CodeBuild của tài khoản bằng 0**, không phải lỗi template hay mã nguồn. Build chưa hề chạy nên không có log CodeBuild. Cách xử lý:
+
+1. Vào **Service Quotas → AWS services → CodeBuild**, kiểm tra quota **Concurrent builds** / **Builds in queue**. Nếu là 0, chọn **Request quota increase** lên tối thiểu 1.
+2. Nếu không thấy quota hoặc yêu cầu bị từ chối, mở **AWS Support case** (Account and billing hoặc Service Quotas) với nội dung: tài khoản mới dùng Free plan, cần bật CodeBuild và tăng quota builds-in-queue từ 0 lên 1 tại `ap-southeast-2`; gửi kèm nguyên văn lỗi và Request ID.
+3. Sau khi AWS xác nhận, quay lại CodePipeline bấm **Release change**. Không cần tạo lại stack.
+
 ### 4.4 Kiểm tra sau deploy
 
 1. Pipeline chạy tự động khi push lên `aws-deploy`. Xem log CodeBuild nếu có lỗi; lỗi ECR login thường do region/connection sai hoặc role CodeBuild thiếu quyền.
