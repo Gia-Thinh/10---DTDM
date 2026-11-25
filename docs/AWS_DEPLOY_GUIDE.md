@@ -131,6 +131,7 @@ Mở **CodeDeploy → Deployments → deployment gần nhất → Events** để
   sudo tail -n 50 /var/log/cloud-init-output.log
   ```
 
+- **`ApplicationStop` failed sau 0 giây**: deployment đầu tiên chưa có bản deploy thành công trước đó để lấy script `ApplicationStop`, nên hook này fail và toàn bộ deployment bị skip. Template/appspec mới đã bỏ hook này; container cũ được thay trong `ApplicationStart`. Nếu vẫn thấy lỗi, bạn đang dùng artifact cũ — push commit mới rồi **Release change**, đừng **Retry deployment** cũ.
 - **`/opt/smartedu/deploy.env` is missing**: userdata chưa chạy xong hoặc lỗi trước bước ghi file. Xem `cloud-init-output.log`; có thể phải thay instance hoặc chạy lại userdata.
 - **Docker build lỗi hoặc bị kill**: kiểm tra swap và RAM:
 

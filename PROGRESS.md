@@ -78,7 +78,7 @@ Cập nhật: 24/11/2026 — giờ Việt Nam.
 - Quyết định của người dùng: chuyển hẳn sang build Docker trực tiếp trên EC2 qua CodeDeploy, chấp nhận deploy chậm, để không phụ thuộc quota CodeBuild bằng 0.
 - Pipeline đổi từ **Source → Build → Deploy** thành **Source → Deploy**. Stage Deploy nhận `SourceArtifact` thay vì `BuildArtifact`; CodeBuild không còn được gọi.
 - `appspec.yml`: copy toàn bộ source vào `/opt/smartedu/app`; bỏ artifact `image-uri.env`; `AfterInstall` timeout tăng lên 3600 giây vì build trên t3.micro.
-- `scripts/deploy/00-application-stop.sh`: không xóa container cũ; container chỉ bị thay sau khi build mới thành công.
+- Bỏ hook `ApplicationStop` và xóa `scripts/deploy/00-application-stop.sh`: deployment đầu tiên fail ngay tại hook này vì chưa có bản deploy thành công trước đó để lấy script. Container cũ vẫn được giữ và chỉ bị thay trong `03-application-start.sh` sau khi build xong.
 - `scripts/deploy/01-before-install.sh`: xóa source cũ, tạo swap 2 GiB nếu chưa có, đảm bảo Docker chạy.
 - `scripts/deploy/02-after-install.sh`: bỏ ECR login/pull; ghi env runtime rồi `docker build -t smartedu:latest` tại `/opt/smartedu/app`.
 - `scripts/deploy/03-application-start.sh`: bỏ `image-uri.env`; thay container bằng image vừa build, chờ health rồi mới chạy Admin bootstrap.
@@ -87,6 +87,7 @@ Cập nhật: 24/11/2026 — giờ Việt Nam.
 - Docs: cập nhật `docs/AWS_DEPLOY_GUIDE.md`, `docs/AWS_MIGRATION.md`, `docs/IMPLEMENTATION_STATUS.md` theo luồng build trên EC2.
 - Kiểm tra: parse YAML template + `appspec.yml` qua; quét property CloudFormation `cfn-props-ok`; `bash -n` toàn bộ script deploy qua; `git diff --check` qua. Chưa chạy được CodeDeploy thật vì không có AWS CLI.
 - Bước tiếp theo: người dùng **Update stack** bằng template mới tại `ap-southeast-2`, bấm **Release change**, theo dõi CodeDeploy; nếu Deploy đỏ, gửi event/hook lỗi để sửa tiếp.
+- Lỗi thực tế gặp sau đó: deployment `d-ME4TD4OZL` fail tại `ApplicationStop` sau 0 giây, các bước sau bị skip. Đã bỏ hook `ApplicationStop` và xóa script no-op; cần push commit mới rồi Release change, không bấm Retry deployment cũ.
 
 ## Chạy local trên macOS — 20/11/2026
 

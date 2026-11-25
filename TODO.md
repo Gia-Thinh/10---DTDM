@@ -73,11 +73,12 @@ Cập nhật: 25/11/2026 — bổ sung A05/A06/A07/A08. Đọc [AGENTS.md](AGENT
 
 - [x] Bỏ stage Build khỏi pipeline; Deploy nhận trực tiếp `SourceArtifact`.
 - [x] `appspec.yml` copy source vào `/opt/smartedu/app`, tăng timeout build lên 3600 giây.
+- [x] Bỏ hook `ApplicationStop` (nguyên nhân deployment đầu tiên fail sau 0 giây); container cũ được thay trong `ApplicationStart`.
 - [x] Script deploy bỏ ECR login/pull, build `smartedu:latest` trên EC2, thay container sau khi build xong, chờ health trước khi tạo Admin.
 - [x] Thêm swap 2 GiB trong userdata và hook `BeforeInstall`; thêm quyền S3 artifact cho CodeDeploy service role.
 - [x] Cập nhật `docs/AWS_DEPLOY_GUIDE.md`, `docs/AWS_MIGRATION.md`, `docs/IMPLEMENTATION_STATUS.md`.
 - [x] Kiểm tra YAML template/appspec, `cfn-props-ok`, `bash -n` script deploy, `git diff --check` qua.
-- [ ] Người dùng **Update stack** bằng template mới tại `ap-southeast-2`, bấm **Release change**.
+- [ ] Người dùng **Update stack** bằng template mới tại `ap-southeast-2`, push commit mới và bấm **Release change** (không Retry deployment cũ).
 - [ ] Theo dõi CodeDeploy: instance phải ở trạng thái healthy, build image trên EC2 thành công, container `smartedu` chạy và `/api/health` trả ok.
 - [ ] Kiểm tra đăng nhập Admin, persistence sau deploy/restart và Budgets.
 

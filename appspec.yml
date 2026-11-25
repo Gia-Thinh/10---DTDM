@@ -6,10 +6,8 @@ files:
   - source: /
     destination: /opt/smartedu/app
 hooks:
-  ApplicationStop:
-    - location: scripts/deploy/00-application-stop.sh
-      timeout: 60
-      runas: root
+  # No ApplicationStop hook: the old container keeps serving until the new
+  # image is built, and 03-application-start.sh replaces it atomically.
   BeforeInstall:
     - location: scripts/deploy/01-before-install.sh
       timeout: 60
