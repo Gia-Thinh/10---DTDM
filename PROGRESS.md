@@ -7,7 +7,7 @@ Cập nhật: 24/11/2026 — giờ Việt Nam.
 - Yêu cầu: deploy demo lên AWS với CI/CD, Billing và container management, chỉ dùng dịch vụ không tốn chi phí; người dùng đã có tài khoản AWS. Sau khi chốt, người dùng chọn: Free plan còn credit, chấp nhận dùng credit ~6 tháng, **chuẩn bị source + IaC + pipeline nhưng chưa deploy**, không bắt buộc ECS, và yêu cầu **tạo branch khác để sửa trên nhánh đó**.
 - Branch: đã tạo và đang đứng ở `aws-deploy` từ `main` (HEAD trước đó `90b884c`). `main` lúc bắt đầu có 2 file tiến độ `PROGRESS.md`/`TODO.md` đã sửa từ phiên local; các file AWS mới chỉ nằm trên `aws-deploy`. Chưa push branch lên GitHub.
 - Quyết định kiến trúc: Docker chạy trên **một EC2 t3.micro** (không ECS/Fargate/ALB/RDS), SQLite trên EBS gắn instance, HTTPS qua CloudFront dùng chứng chỉ mặc định, image đẩy ECR Public, pipeline CodePipeline→CodeBuild→CodeDeploy, Budgets/SNS cảnh báo $1 và $5. Region cố định `us-east-1`.
-- Đã research tài liệu chính thức: Free plan hiện nay có $200 credit/6 tháng (không còn 12 tháng EC2/RDS cho tài khoản mới); ECS không thu phí điều phối nhưng Fargate/EC2 tính tiền; ECR Public 50 GB/tháng always free; CodeBuild 100 phút/tháng; CodePipeline 1 pipeline; CloudFormation 1000 handler ops; CloudWatch 10 metric/alarm; Budgets miễn phí. Public IPv4 bị tính $0.005/giờ kể cả khi gắn instance đang chạy → **bỏ Elastic IP** để tránh địa chỉ thứ hai. CodeBuild image `amazonlinux2023-x86_64-standard:5.0` đã có Node 24 mặc định.
+- Đã research tài liệu chính thức: Free plan hiện nay có $200 credit/6 tháng (không còn 12 tháng EC2/RDS cho tài khoản mới); ECS không thu phí điều phối nhưng Fargate/EC2 tính tiền; ECR Public 50 GB/tháng always free; CodeBuild 100 phút/tháng; CodePipeline 1 pipeline; CloudFormation 1000 handler ops; CloudWatch 10 metric/alarm; Budgets miễn phí. Public IPv4 bị tính $0.005/giờ kể cả khi gắn instance đang chạy → **bỏ Elastic IP** để tránh địa chỉ thứ hai. CodeBuild image `amazonlinux2023-x86_64-standard:5.0` đã có Node 24 mặc định; image này đã bị A05 thay bằng `aws/codebuild/standard:7.0` sau lỗi CodeBuild.
 - File mới: `Dockerfile`, `.dockerignore`, `buildspec.yml`, `appspec.yml`, `scripts/deploy/00-application-stop.sh` … `04-validate-service.sh`, `infra/cloudformation/smartedu.yaml`, `db/admin.ts`, `docs/AWS_DEPLOY_GUIDE.md`. File cập nhật: `package.json` (thêm script `admin:create`), `docs/AWS_MIGRATION.md`, `docs/IMPLEMENTATION_STATUS.md`, PROGRESS/TODO.
 - Template đã sửa trong lúc validate: thay `!Base64 !Sub |` bằng `Fn::Base64: !Sub |` (hai intrinsic dạng rút gọn không parse được), bỏ `OriginSSLProtocols` cho origin HTTP, dùng CloudFront origin là public DNS EC2, bỏ EIP, bật `DeleteOnTermination` cho cả hai volume, thêm SNS topic policy cho `budgets.amazonaws.com`, thêm `kms:Decrypt` để đọc SecureString, bỏ Output `ImageUri` sai vì ECR Public dùng registry alias chứ không phải account id.
 - Kiểm tra đã chạy: `ruby -ryaml` parse template qua; không còn tham chiếu `ElasticIp` sót; `buildspec.yml`/`appspec.yml` không có tab; `npm run typecheck`, `npm run lint`, `npm test` (**13/13 pass**), `npm run build` đều exit 0. Máy **không có Docker** (`docker: command not found`) nên chưa build thử image; **chưa có AWS CLI và chưa có `~/.aws`** nên chưa validate/triển khai stack.
@@ -43,6 +43,15 @@ Cập nhật: 24/11/2026 — giờ Việt Nam.
 - File đổi: `infra/cloudformation/smartedu.yaml`, `docs/AWS_DEPLOY_GUIDE.md` (thêm mục xử lý lỗi Budget), PROGRESS/TODO. Không đổi mã ứng dụng nên không chạy lại npm test/build.
 - Điểm còn lại: stack lại rollback; cần xóa rồi tạo mới. Chưa có AWS CLI trên máy agent, chưa validate-template/deploy; branch `aws-deploy` chưa push.
 - Bước tiếp theo: người dùng xóa stack `smartedu-demo`, upload template bản mới ở `ap-southeast-2`, tạo lại stack; nếu còn lỗi, gửi event `CREATE_FAILED` đầu tiên để sửa tiếp.
+
+## A05 — Đổi CodeBuild image — 25/11/2026
+
+- Lỗi người dùng gặp: `AWS::CodeBuild::Project` `CREATE_FAILED`, `AWS CodeBuild curated image is not supported for projects with environment type LINUX_CONTAINER and compute type BUILD_GENERAL1_SMALL`.
+- Nguyên nhân: image cũ `aws/codebuild/amazonlinux2023-x86_64-standard:5.0` không dùng được với tổ hợp `LINUX_CONTAINER` + `BUILD_GENERAL1_SMALL` trong tài khoản/region hiện tại. Đổi sang `aws/codebuild/standard:7.0` (Ubuntu 22.04): tài liệu CodeBuild xác nhận image này có Node 24 mặc định và hỗ trợ compute type nhỏ.
+- File đổi: `infra/cloudformation/smartedu.yaml` (Image), `buildspec.yml` (ghi chú Node 24 theo image mới), `docs/AWS_DEPLOY_GUIDE.md` (thêm mục xử lý lỗi image), PROGRESS/TODO. Không đổi mã ứng dụng.
+- Kiểm tra: parse YAML và quét property template theo resource specification đều qua (`cfn-props-ok`); grep xác nhận template dùng `aws/codebuild/standard:7.0` và buildspec ghi chú đúng image; `git diff --check` qua. Chưa thể tạo CodeBuild project thật vì không có AWS CLI/deploy.
+- Điểm còn lại: stack lại rollback; phải xóa stack rồi tạo lại bằng template mới. Branch `aws-deploy` chưa push.
+- Bước tiếp theo: xóa stack `smartedu-demo`, tạo lại ở `ap-southeast-2`; sau khi CodeBuild project tạo được, kiểm tra buildspec chạy `npm ci`/test/build và push ECR private.
 
 ## Chạy local trên macOS — 20/11/2026
 
@@ -206,5 +215,6 @@ Nghiệp vụ demo chính đã có. Các phần kiểm thử chưa bao phủ h�
 | 24/11/2026 | A02 | CloudFormation báo lỗi ECR Public tại Sydney; đổi sang ECR private, cập nhật docs/script; YAML/shell/diff/typecheck/lint/build/test 13/13 qua; vẫn chưa deploy |
 | 24/11/2026 | A03 | IAM báo `AWSCodeDeployRole` không attach được do thiếu `service-role/`; đã sửa ARN trong template và thêm hướng dẫn xóa stack rollback |
 | 24/11/2026 | A04 | Budget báo property `Amount` sai cấp; chuyển sang `BudgetLimit.Amount/Unit`, quét toàn template theo resource spec chính thức qua |
+| 25/11/2026 | A05 | CodeBuild báo image AL2023 không hỗ trợ LINUX_CONTAINER/SMALL; đổi sang `aws/codebuild/standard:7.0`, static check template qua |
 
 

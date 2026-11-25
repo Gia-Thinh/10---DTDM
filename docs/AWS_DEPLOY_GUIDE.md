@@ -94,6 +94,8 @@ Nếu gặp lỗi `Policy arn:aws:iam::aws:policy/AWSCodeDeployRole does not exi
 
 Nếu gặp lỗi `Encountered unsupported properties in {/Budget}: [Amount]`, template cũ đặt `Amount` trực tiếp trong `Budget`. Bản mới dùng `Budget.BudgetLimit.Amount` kèm `Unit: USD`. Cũng cần xóa stack đã rollback rồi tạo lại.
 
+Nếu gặp lỗi `AWS CodeBuild curated image is not supported for projects with environment type LINUX_CONTAINER and compute type BUILD_GENERAL1_SMALL`, template cũ dùng image `amazonlinux2023-x86_64-standard:5.0`. Bản mới dùng `aws/codebuild/standard:7.0` — Ubuntu 22.04, có Node 24 mặc định và hỗ trợ `LINUX_CONTAINER` + `BUILD_GENERAL1_SMALL`.
+
 ### 4.4 Kiểm tra sau deploy
 
 1. Pipeline chạy tự động khi push lên `aws-deploy`. Xem log CodeBuild nếu có lỗi; lỗi ECR login thường do region/connection sai hoặc role CodeBuild thiếu quyền.

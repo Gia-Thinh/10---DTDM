@@ -6,7 +6,7 @@ version: 0.2
 phases:
   install:
     commands:
-      # The amazonlinux2023-x86_64-standard:5.0 image ships Node 24 by default.
+      # The CodeBuild standard:7.0 (Ubuntu 22.04) image ships Node 24 by default.
       # Fail early if a future image changes the default, because node:sqlite needs Node >= 24.
       - node -v
       - npm -v

@@ -1,6 +1,6 @@
 # Công việc SmartEdu
 
-Cập nhật: 24/11/2026 — bổ sung A03/A04. Đọc [AGENTS.md](AGENTS.md) và [PROGRESS.md](PROGRESS.md) trước khi tiếp tục.
+Cập nhật: 25/11/2026 — bổ sung A05. Đọc [AGENTS.md](AGENTS.md) và [PROGRESS.md](PROGRESS.md) trước khi tiếp tục.
 
 ## Chạy local trên macOS — 20/11/2026
 
@@ -41,6 +41,14 @@ Cập nhật: 24/11/2026 — bổ sung A03/A04. Đọc [AGENTS.md](AGENTS.md) v�
 - [x] Thêm mục xử lý lỗi Budget vào `docs/AWS_DEPLOY_GUIDE.md` và ghi checkpoint PROGRESS.
 - [ ] Người dùng xóa stack đã rollback, upload template mới tại `ap-southeast-2`, tạo lại stack.
 - [ ] Tiếp tục nghiệm thu A02 sau khi stack tạo thành công.
+
+## A05 — Đổi CodeBuild image — 25/11/2026
+
+- [x] Đổi `Image` của CodeBuild project từ `amazonlinux2023-x86_64-standard:5.0` sang `aws/codebuild/standard:7.0` (Ubuntu 22.04, Node 24).
+- [x] Cập nhật ghi chú Node 24 trong `buildspec.yml` và mục xử lý lỗi image trong `docs/AWS_DEPLOY_GUIDE.md`.
+- [x] Kiểm tra YAML/resource-spec property (`cfn-props-ok`), grep image mới, `git diff --check` qua; chưa deploy thật.
+- [ ] Người dùng xóa stack rollback, upload template mới tại `ap-southeast-2`, tạo lại stack.
+- [ ] Sau khi CodeBuild project tạo được: chạy pipeline, kiểm tra `npm ci`/test/build, push ECR private và deploy CodeDeploy.
 
 ## Đồng bộ GitHub
 
