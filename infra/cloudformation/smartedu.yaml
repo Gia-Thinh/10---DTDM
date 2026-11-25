@@ -1,8 +1,8 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Description: >-
   SmartEdu demo: one EC2 instance running the Docker image, a private ECR
-  repository in the stack region, CloudFront HTTPS front door, and a
-  GitHub -> CodeBuild -> CodeDeploy pipeline.
+  repository in the stack region, an optional CloudFront HTTPS front door, and
+  a GitHub -> CodeBuild -> CodeDeploy pipeline.
   Designed for an AWS Free plan account with credits; no ALB, no Fargate, no RDS.
   Deploy in the account's Free-plan region (this account: ap-southeast-2).
 
@@ -23,6 +23,16 @@ Parameters:
   NotificationEmail:
     Type: String
     Description: Email that receives AWS Budgets alerts (confirm the SNS subscription).
+  EnableCloudFront:
+    Type: String
+    Default: 'false'
+    AllowedValues:
+      - 'true'
+      - 'false'
+    Description: >-
+      Set to true after AWS verifies the account for CloudFront. When false,
+      the demo is served over HTTP on the EC2 public DNS so deployment is not
+      blocked by CloudFront account verification.
   InstanceType:
     Type: String
     Default: t3.micro
@@ -32,6 +42,9 @@ Parameters:
   AmiId:
     Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
     Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+
+Conditions:
+  CloudFrontEnabled: !Equals [!Ref EnableCloudFront, 'true']
 
 Resources:
   # ---------- Network ----------
@@ -237,6 +250,7 @@ Resources:
   # ---------- HTTPS front door (CloudFront always-free allowance) ----------
   Distribution:
     Type: AWS::CloudFront::Distribution
+    Condition: CloudFrontEnabled
     Properties:
       DistributionConfig:
         Enabled: true
@@ -270,7 +284,10 @@ Resources:
     Properties:
       Name: /smartedu/app-origin
       Type: String
-      Value: !Sub 'https://${Distribution.DomainName}'
+      Value: !If
+        - CloudFrontEnabled
+        - !Sub 'https://${Distribution.DomainName}'
+        - !Sub 'http://${AppInstance.PublicDnsName}'
 
   # ---------- CI/CD roles ----------
   BuildRole:
@@ -524,13 +541,16 @@ Resources:
 
 Outputs:
   SiteUrl:
-    Description: Public HTTPS URL for the demo
-    Value: !Sub 'https://${Distribution.DomainName}'
+    Description: Public URL for the demo (HTTPS with CloudFront, HTTP on EC2 public DNS otherwise)
+    Value: !If
+      - CloudFrontEnabled
+      - !Sub 'https://${Distribution.DomainName}'
+      - !Sub 'http://${AppInstance.PublicDnsName}'
   ImageRepositoryUri:
     Description: Private ECR repository URI in the stack region
     Value: !Sub '${AWS::AccountId}.dkr.ecr.${AWS::Region}.amazonaws.com/${ImageRepository}'
   InstancePublicDns:
-    Description: EC2 public DNS used as the CloudFront origin (changes if the instance is stopped or replaced)
+    Description: EC2 public DNS used as the CloudFront origin or the direct HTTP URL (changes if the instance is stopped or replaced)
     Value: !GetAtt AppInstance.PublicDnsName
   ArtifactBucketName:
     Value: !Ref ArtifactBucket

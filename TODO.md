@@ -1,6 +1,6 @@
 # Công việc SmartEdu
 
-Cập nhật: 25/11/2026 — bổ sung A05. Đọc [AGENTS.md](AGENTS.md) và [PROGRESS.md](PROGRESS.md) trước khi tiếp tục.
+Cập nhật: 25/11/2026 — bổ sung A05/A06. Đọc [AGENTS.md](AGENTS.md) và [PROGRESS.md](PROGRESS.md) trước khi tiếp tục.
 
 ## Chạy local trên macOS — 20/11/2026
 
@@ -49,6 +49,16 @@ Cập nhật: 25/11/2026 — bổ sung A05. Đọc [AGENTS.md](AGENTS.md) và [P
 - [x] Kiểm tra YAML/resource-spec property (`cfn-props-ok`), grep image mới, `git diff --check` qua; chưa deploy thật.
 - [ ] Người dùng xóa stack rollback, upload template mới tại `ap-southeast-2`, tạo lại stack.
 - [ ] Sau khi CodeBuild project tạo được: chạy pipeline, kiểm tra `npm ci`/test/build, push ECR private và deploy CodeDeploy.
+
+## A06 — CloudFront verification và chế độ HTTP tạm — 25/11/2026
+
+- [x] Thêm parameter `EnableCloudFront` (mặc định `false`) và condition để bỏ qua `AWS::CloudFront::Distribution` khi tài khoản chưa được xác minh.
+- [x] `AppOriginParameter`/output `SiteUrl` tự chọn HTTPS CloudFront hoặc HTTP EC2 public DNS; script deploy đặt `COOKIE_SECURE` theo origin.
+- [x] Cập nhật `docs/AWS_DEPLOY_GUIDE.md`: phân biệt lỗi xác minh CloudFront với xác nhận SNS, thêm `EnableCloudFront` vào lệnh deploy.
+- [x] Kiểm tra YAML/resource-spec property (`cfn-props-ok`), `bash -n` script deploy, `git diff --check` qua.
+- [ ] Người dùng xóa stack rollback, tạo lại với `EnableCloudFront=false`, rồi push `aws-deploy`.
+- [ ] Mở AWS Support case xin xác minh CloudFront (kèm nguyên văn lỗi và Request ID); sau khi được xác minh, update stack với `EnableCloudFront=true` để bật HTTPS.
+- [ ] Kiểm tra `SiteUrl/api/health`, đăng nhập Admin, persistence và Budgets ở chế độ HTTP tạm.
 
 ## Đồng bộ GitHub
 

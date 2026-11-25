@@ -7,8 +7,12 @@
 - Tài khoản AWS **Free plan còn credit**; chấp nhận dùng credit trong khoảng 6 tháng.
 - Region là **region Free plan của tài khoản**, hiện tại là Sydney **`ap-southeast-2`**. Console, connection, SSM parameter và stack phải cùng region này. Nếu tài khoản của bạn bị gắn region khác, thay `ap-southeast-2` bằng region đó trong mọi lệnh dưới đây.
 - **Không dùng ECS/Fargate/ALB/RDS.** Ứng dụng chạy bằng Docker trên **một EC2 t3.micro**; SQLite nằm trên EBS gắn vào instance.
-- HTTPS qua **CloudFront** dùng chứng chỉ mặc định `*.cloudfront.net`; chưa cần domain riêng.
+- HTTPS qua **CloudFront** dùng chứng chỉ mặc định `*.cloudfront.net` khi tài khoản đã được AWS xác minh cho CloudFront. Nếu chưa, đặt `EnableCloudFront=false` để chạy HTTP trực tiếp trên EC2 public DNS; đây là chế độ demo tạm, không dùng cho production.
 - CI/CD: **CodePipeline → CodeBuild → CodeDeploy**. Image đẩy lên **ECR private cùng region**.
+
+### CloudFront verification không phải xác nhận SNS
+
+Email SNS trong Gmail chỉ xác nhận subscription nhận cảnh báo AWS Budgets. Nó **không** xác minh tài khoản AWS cho CloudFront. Lỗi `Your account must be verified before you can add new CloudFront resources` là kiểm tra riêng của CloudFront cho tài khoản mới; cách xử lý là mở AWS Support case và gửi kèm nguyên văn lỗi + Request ID. Trong lúc chờ, dùng `EnableCloudFront=false` để tiếp tục deploy demo. Sau khi AWS xác minh, cập nhật stack với `EnableCloudFront=true` để bật HTTPS.
 
 ### Tại sao không dùng ECR Public và `us-east-1`
 
@@ -85,8 +89,11 @@ aws cloudformation deploy \
       GitHubOwner='Gia-Thinh' \
       GitHubRepo='10---DTDM' \
       GitHubBranch='aws-deploy' \
-      NotificationEmail='email@cua-ban.example'
+      NotificationEmail='email@cua-ban.example' \
+      EnableCloudFront='false'
 ```
+
+Trên Console, tham số `EnableCloudFront` mặc định là `false`, nên stack vẫn tạo được khi tài khoản chưa được xác minh cho CloudFront; dịch vụ sẽ chạy HTTP trên `InstancePublicDns`. Sau khi AWS Support xác minh, chạy **Update stack** với `EnableCloudFront=true` để bật HTTPS qua CloudFront.
 
 Tick capability **IAM** khi dùng Console. Sau khi stack xong: vào email xác nhận subscription SNS, rồi xem tab **Outputs** để lấy `SiteUrl`, `InstancePublicDns` và `ImageRepositoryUri`.
 

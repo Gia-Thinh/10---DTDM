@@ -53,6 +53,17 @@ Cập nhật: 24/11/2026 — giờ Việt Nam.
 - Điểm còn lại: stack lại rollback; phải xóa stack rồi tạo lại bằng template mới. Branch `aws-deploy` chưa push.
 - Bước tiếp theo: xóa stack `smartedu-demo`, tạo lại ở `ap-southeast-2`; sau khi CodeBuild project tạo được, kiểm tra buildspec chạy `npm ci`/test/build và push ECR private.
 
+## A06 — CloudFront verification và chế độ HTTP tạm — 25/11/2026
+
+- Lỗi người dùng gặp: `AWS::CloudFront::Distribution` `CREATE_FAILED`, `Your account must be verified before you can add new CloudFront resources` (403, Request ID `44ce2d27-2c5f-4e6b-ba53-4adcdfd493b9`).
+- Nguyên nhân: đây là bước xác minh tài khoản riêng của CloudFront cho tài khoản AWS mới, **không phải** subscription confirmation email của SNS Budgets. Xác nhận SNS trong Gmail chỉ bật cảnh báo chi phí.
+- Xử lý trong template: thêm parameter `EnableCloudFront` (`'true'`/`'false'`, mặc định `'false'`), condition `CloudFrontEnabled`; resource `Distribution` chỉ tạo khi `true`. `AppOriginParameter` và output `SiteUrl` chọn `https://<cloudfront-domain>` hoặc `http://<ec2-public-dns>` theo condition. EC2 vẫn map cổng 80 → 3001, security group mở 80, nên chế độ HTTP dùng được ngay.
+- `scripts/deploy/02-after-install.sh`: đặt `COOKIE_SECURE=true` khi origin là HTTPS, `false` khi là HTTP để session cookie vẫn hoạt động ở chế độ tạm. Khi bật lại CloudFront, pipeline/deploy sau sẽ tự ghi `COOKIE_SECURE=true`.
+- File đổi: `infra/cloudformation/smartedu.yaml`, `scripts/deploy/02-after-install.sh`, `docs/AWS_DEPLOY_GUIDE.md`, PROGRESS/TODO. Không đổi mã ứng dụng.
+- Kiểm tra: parse YAML và quét property theo resource specification qua (`cfn-props-ok`); `bash -n` hai script deploy qua; `git diff --check` qua. Chưa thể tạo stack thật vì không có AWS CLI.
+- Điểm còn lại: stack hiện lại rollback do CloudFront; phải xóa stack rồi tạo lại bằng template mới. Muốn HTTPS phải mở AWS Support case xin xác minh CloudFront, sau đó update stack với `EnableCloudFront=true`.
+- Bước tiếp theo: xóa stack `smartedu-demo`, tạo lại với `EnableCloudFront=false`; push `aws-deploy` để pipeline chạy; kiểm tra `SiteUrl/api/health` qua HTTP, đăng nhập Admin, persistence và Budgets.
+
 ## Chạy local trên macOS — 20/11/2026
 
 - Yêu cầu: người dùng cần bản Node global và chạy demo local trên máy macOS 12 (Intel) tại `/Users/congphan/Documents/DTDM/10---DTDM` — đây là vị trí source hiện tại trên máy này; bản Windows `C:\Mon_Hoc\DienToanDamMay\web\SmartEdu` trong các checkpoint cũ không còn dùng ở đây.
@@ -216,5 +227,6 @@ Nghiệp vụ demo chính đã có. Các phần kiểm thử chưa bao phủ h�
 | 24/11/2026 | A03 | IAM báo `AWSCodeDeployRole` không attach được do thiếu `service-role/`; đã sửa ARN trong template và thêm hướng dẫn xóa stack rollback |
 | 24/11/2026 | A04 | Budget báo property `Amount` sai cấp; chuyển sang `BudgetLimit.Amount/Unit`, quét toàn template theo resource spec chính thức qua |
 | 25/11/2026 | A05 | CodeBuild báo image AL2023 không hỗ trợ LINUX_CONTAINER/SMALL; đổi sang `aws/codebuild/standard:7.0`, static check template qua |
+| 25/11/2026 | A06 | CloudFront từ chối tài khoản chưa xác minh; thêm `EnableCloudFront` (mặc định false), chạy HTTP tạm trên EC2, cookie secure theo origin, static check qua |
 
 
