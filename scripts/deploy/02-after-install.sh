@@ -1,12 +1,16 @@
 #!/bin/bash
 set -euo pipefail
+if [ ! -f /opt/smartedu/deploy.env ]; then
+  echo "/opt/smartedu/deploy.env is missing; user data did not finish." >&2
+  exit 1
+fi
 source /opt/smartedu/deploy.env
-source /opt/smartedu/release/image-uri.env
 
-ECR_REGISTRY="${IMAGE_URI%%/*}"
-aws ecr get-login-password --region "$AWS_REGION" \
-  | docker login --username AWS --password-stdin "$ECR_REGISTRY"
-docker pull "$IMAGE_URI:latest"
+APP_DIR=/opt/smartedu/app
+if [ ! -f "$APP_DIR/Dockerfile" ]; then
+  echo "Dockerfile not found in $APP_DIR; deployment artifact is incomplete." >&2
+  exit 1
+fi
 
 APP_ORIGIN=$(aws ssm get-parameter \
   --region "$AWS_REGION" \
@@ -32,4 +36,9 @@ COOKIE_SECURE=$COOKIE_SECURE
 NEAR_DUE_DAYS=3
 EOF
 chmod 600 /opt/smartedu/smartedu.env
-echo "SmartEdu image $IMAGE_URI:latest pulled; runtime env written."
+
+# Build directly on the instance. The old container keeps serving until the
+# new image is built and started by 03-application-start.sh.
+cd "$APP_DIR"
+DOCKER_BUILDKIT=1 docker build -t smartedu:latest .
+echo "SmartEdu image built on the instance."

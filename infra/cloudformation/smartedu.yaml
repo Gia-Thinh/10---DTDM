@@ -215,6 +215,18 @@ Resources:
             fi
             systemctl enable --now docker
 
+            # Building the image on a 1 GiB t3.micro needs swap headroom.
+            if ! swapon --show | grep -q '/swapfile'; then
+              fallocate -l 2G /swapfile || dd if=/dev/zero of=/swapfile bs=1M count=2048
+              chmod 600 /swapfile
+              mkswap /swapfile
+              swapon /swapfile
+              grep -q '^/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
+            fi
+
+            mkdir -p /opt/smartedu
+            echo "AWS_REGION=${AWS::Region}" > /opt/smartedu/deploy.env
+
             cd /home/ec2-user
             wget -q https://aws-codedeploy-${AWS::Region}.s3.${AWS::Region}.amazonaws.com/latest/install -O /tmp/codedeploy-install
             chmod +x /tmp/codedeploy-install
@@ -234,7 +246,6 @@ Resources:
               grep -q 'LABEL=smartedu-data' /etc/fstab || echo 'LABEL=smartedu-data /var/lib/smartedu ext4 defaults,nofail 0 2' >> /etc/fstab
             fi
             chown -R 1000:1000 /var/lib/smartedu
-            echo "AWS_REGION=${AWS::Region}" > /opt/smartedu/deploy.env
 
   AppInstance:
     Type: AWS::EC2::Instance
@@ -377,8 +388,22 @@ Resources:
             Action: sts:AssumeRole
       ManagedPolicyArns:
         - arn:aws:iam::aws:policy/service-role/AWSCodeDeployRole
+      Policies:
+        - PolicyName: SmartEduDeploymentArtifacts
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:GetObjectVersion
+                Resource: !Sub '${ArtifactBucket.Arn}/*'
+              - Effect: Allow
+                Action:
+                  - s3:ListBucket
+                Resource: !GetAtt ArtifactBucket.Arn
 
-  # ---------- CodeBuild ----------
+  # ---------- Optional CodeBuild project (not used by the pipeline) ----------
   BuildProject:
     Type: AWS::CodeBuild::Project
     Properties:
@@ -444,20 +469,9 @@ Resources:
                 DetectChanges: true
               OutputArtifacts:
                 - Name: SourceArtifact
-        - Name: Build
-          Actions:
-            - Name: BuildAndPushImage
-              ActionTypeId:
-                Category: Build
-                Owner: AWS
-                Provider: CodeBuild
-                Version: '1'
-              Configuration:
-                ProjectName: !Ref BuildProject
-              InputArtifacts:
-                - Name: SourceArtifact
-              OutputArtifacts:
-                - Name: BuildArtifact
+        # CodeBuild is intentionally not used: new Free-plan accounts can have
+        # an account-level CodeBuild quota of zero. CodeDeploy receives the
+        # source artifact and the EC2 instance builds the Docker image itself.
         - Name: Deploy
           Actions:
             - Name: DeployToEC2
@@ -470,7 +484,7 @@ Resources:
                 ApplicationName: !Ref DeploymentApplication
                 DeploymentGroupName: !Ref DeploymentGroup
               InputArtifacts:
-                - Name: BuildArtifact
+                - Name: SourceArtifact
 
   # ---------- Billing guardrails ----------
   BudgetTopic:

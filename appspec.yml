@@ -1,10 +1,10 @@
 version: 0.0
 os: linux
 files:
-  - source: scripts/deploy
-    destination: /opt/smartedu/release/scripts/deploy
-  - source: image-uri.env
-    destination: /opt/smartedu/release/image-uri.env
+  # The whole repository is copied to the instance because the Docker image is
+  # now built on the EC2 host instead of CodeBuild.
+  - source: /
+    destination: /opt/smartedu/app
 hooks:
   ApplicationStop:
     - location: scripts/deploy/00-application-stop.sh
@@ -16,7 +16,8 @@ hooks:
       runas: root
   AfterInstall:
     - location: scripts/deploy/02-after-install.sh
-      timeout: 300
+      # Building the image on a t3.micro can take several minutes.
+      timeout: 3600
       runas: root
   ApplicationStart:
     - location: scripts/deploy/03-application-start.sh

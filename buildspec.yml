@@ -1,5 +1,9 @@
 version: 0.2
 
+# Legacy CodeBuild buildspec. The current pipeline builds the Docker image on
+# the EC2 instance through CodeDeploy because new Free-plan accounts can have
+# an account-level CodeBuild quota of zero. Kept for a future switch back.
+#
 # ECR_REPOSITORY and ECR_REGION are supplied by the CodeBuild project
 # (CloudFormation parameters). The account's private registry stays in the
 # project region because the AWS Free plan is limited to one region.

@@ -1,31 +1,39 @@
 # Hướng dẫn triển khai AWS thử nghiệm — SmartEdu
 
-**Trạng thái: CHƯA deploy.** Tài liệu này mô tả phần source/IaC/pipeline đã chuẩn bị trên nhánh `aws-deploy` và các bước cần làm khi bạn sẵn sàng bật tài nguyên AWS. Chưa có stack, pipeline hay tài nguyên nào được tạo trong phiên chuẩn bị.
+**Trạng thái: đang triển khai.** Stack `smartedu-demo` đã tạo được ở `ap-southeast-2`. Pipeline hiện được chuyển sang luồng **Source → Deploy**: CodeDeploy nhận source từ GitHub, copy lên EC2 và **build Docker image ngay trên instance**. Không dùng CodeBuild trong luồng chính vì tài khoản Free plan mới có quota CodeBuild bằng 0.
 
 ## 1. Phạm vi đã chốt
 
 - Tài khoản AWS **Free plan còn credit**; chấp nhận dùng credit trong khoảng 6 tháng.
-- Region là **region Free plan của tài khoản**, hiện tại là Sydney **`ap-southeast-2`**. Console, connection, SSM parameter và stack phải cùng region này. Nếu tài khoản của bạn bị gắn region khác, thay `ap-southeast-2` bằng region đó trong mọi lệnh dưới đây.
+- Region là **region Free plan của tài khoản**, hiện tại là Sydney **`ap-southeast-2`**. Console, connection, SSM parameter và stack phải cùng region này.
 - **Không dùng ECS/Fargate/ALB/RDS.** Ứng dụng chạy bằng Docker trên **một EC2 t3.micro**; SQLite nằm trên EBS gắn vào instance.
 - HTTPS qua **CloudFront** dùng chứng chỉ mặc định `*.cloudfront.net` khi tài khoản đã được AWS xác minh cho CloudFront. Nếu chưa, đặt `EnableCloudFront=false` để chạy HTTP trực tiếp trên EC2 public DNS; đây là chế độ demo tạm, không dùng cho production.
-- CI/CD: **CodePipeline → CodeBuild → CodeDeploy**. Image đẩy lên **ECR private cùng region**.
+- CI/CD: **CodePipeline → CodeDeploy**. CodeDeploy copy source lên EC2; instance tự chạy `docker build` và `docker run`. Deploy lần đầu chậm hơn (khoảng 5–15 phút trên t3.micro) nhưng không cần CodeBuild hay ECR.
+- Template vẫn giữ resource **ECR private và CodeBuild ở trạng thái không dùng** để có thể bật lại sau này. Chúng không phát sinh chi phí khi không có build/image; pipeline hiện tại không gọi chúng.
+
+### Vì sao không dùng CodeBuild
+
+Tài khoản mới có thể bị quota **CodeBuild builds-in-queue = 0**. Khi pipeline gọi CodeBuild, AWS trả về:
+
+```text
+Cannot have more than 0 builds in queue for the account
+AccountLimitExceededException
+```
+
+Build chưa hề chạy nên không có log. Cách xử lý là mở AWS Support case xin bật CodeBuild/tăng quota. Trong lúc chờ, luồng build trên EC2 cho phép deploy ngay mà không phụ thuộc quota này.
 
 ### CloudFront verification không phải xác nhận SNS
 
 Email SNS trong Gmail chỉ xác nhận subscription nhận cảnh báo AWS Budgets. Nó **không** xác minh tài khoản AWS cho CloudFront. Lỗi `Your account must be verified before you can add new CloudFront resources` là kiểm tra riêng của CloudFront cho tài khoản mới; cách xử lý là mở AWS Support case và gửi kèm nguyên văn lỗi + Request ID. Trong lúc chờ, dùng `EnableCloudFront=false` để tiếp tục deploy demo. Sau khi AWS xác minh, cập nhật stack với `EnableCloudFront=true` để bật HTTPS.
-
-### Tại sao không dùng ECR Public và `us-east-1`
-
-Khi tạo stack ở `ap-southeast-2`, CloudFormation báo `Template format error: Unrecognized resource types: [AWS::ECR::PublicRepository]`. Resource CloudFormation `AWS::ECR::PublicRepository` chỉ được hỗ trợ ở `us-east-1`, nhưng popup của tài khoản xác nhận Free plan bị gắn với Sydney; muốn dùng region khác phải nâng lên Paid plan. Vì mục tiêu là không tốn chi phí ngoài credit, phương án đã đổi sang **ECR private ngay tại Sydney** — vẫn nằm trong dịch vụ Free plan. ECR private có 500 MB/tháng miễn phí trong 12 tháng; image này nằm trong hạn mức đó hoặc chỉ hơn vài cent mỗi tháng.
 
 ## 2. File đã thêm/cập nhật
 
 | File | Vai trò |
 | --- | --- |
 | `Dockerfile`, `.dockerignore` | Build Node 24 multi-stage; runtime chạy migrate rồi server, healthcheck `/api/health`; không đóng gói `.env`, `.data`, secrets |
-| `buildspec.yml` | typecheck → lint → 13 test → build → docker build/push **ECR private**; artifact chứa `appspec.yml` và script deploy |
-| `appspec.yml`, `scripts/deploy/*.sh` | CodeDeploy dừng container cũ, login/pull image từ ECR private, ghi env runtime, khởi động và kiểm tra health |
-| `infra/cloudformation/smartedu.yaml` | VPC/subnet/SG, EC2 + EBS, **ECR private**, S3 artifact, CloudFront, IAM, CodeBuild/CodeDeploy/Pipeline, SNS + 2 AWS Budgets |
+| `appspec.yml`, `scripts/deploy/*.sh` | CodeDeploy copy source vào `/opt/smartedu/app`, tạo swap, build image trên EC2, thay container, chạy Admin bootstrap và kiểm tra health |
+| `infra/cloudformation/smartedu.yaml` | VPC/subnet/SG, EC2 + EBS, S3 artifact, CloudFront tùy chọn, IAM, CodeDeploy/Pipeline, SNS + 2 AWS Budgets; ECR/CodeBuild để tùy chọn |
+| `buildspec.yml` | Buildspec CodeBuild cũ, **không được pipeline hiện tại dùng**; giữ để tham khảo nếu sau này bật lại CodeBuild |
 | `db/admin.ts` | Tạo Admin đầu tiên từ biến môi trường; **không chạy seed demo trên production** |
 | `docs/AWS_DEPLOY_GUIDE.md` | File này |
 
@@ -36,33 +44,32 @@ Khi tạo stack ở `ap-southeast-2`, CloudFormation báo `Template format error
 | EC2 t3.micro (730 giờ) | ~$7.59 |
 | EBS gp3 20 GB (root) + 10 GB (data) | ~$2.40 |
 | 1 public IPv4 đang dùng | ~$3.65 |
-| ECR private, S3 artifact, CloudFront, CodeBuild 100 phút, CodePipeline 1 pipeline, CloudWatch, Budgets, SNS | ~$0 trong hạn mức miễn phí hiện hành |
-| **Tổng** | **~$13.6/tháng**, cộng nhiều nhất vài cent nếu image vượt 500 MB |
+| S3 artifact, CloudFront, CodePipeline 1 pipeline, CloudWatch, Budgets, SNS | ~$0 trong hạn mức miễn phí hiện hành |
+| **Tổng** | **~$13.6/tháng** |
 
 Lưu ý quan trọng:
 
-- Public IPv4 được tính tiền **dù gắn vào instance đang chạy** (quy định từ 01/02/2024). Tắt instance thì địa chỉ tự động được trả, chi phí IP ngừng; nhưng EBS vẫn tính cho đến khi xóa volume/stack.
+- Public IPv4 được tính tiền **dù gắn vào instance đang chạy**. Tắt instance thì địa chỉ tự động được trả, chi phí IP ngừng; nhưng EBS vẫn tính cho đến khi xóa volume/stack.
 - Không dùng Elastic IP trong template chính vì sẽ cộng thêm ~$3.65/tháng cho địa chỉ thứ hai.
-- Đổi `InstanceType` sang `t3.small` nếu demo bị nghẽn bộ nhớ; chi phí tăng ~$7.30/tháng.
+- Build trên t3.micro dùng CPU/RAM của chính instance và có thể chậm; template tạo sẵn 2 GiB swap để tránh hết bộ nhớ. Nếu thường xuyên build nặng, đổi `InstanceType` sang `t3.small` (tăng ~$7.30/tháng).
 - CloudFormation đặt `DeleteOnTermination: true` cho cả hai volume: xóa stack sẽ xóa dữ liệu. Sao lưu bằng EBS snapshot trước khi xóa nếu cần giữ.
 
-## 4. Các bước triển khai (khi bạn đồng ý deploy)
+## 4. Các bước triển khai
 
 ### 4.1 Chuẩn bị
 
-1. Đẩy nhánh lên GitHub (phiên chuẩn bị **chưa push**):
+1. Push nhánh `aws-deploy` lên GitHub:
 
    ```bash
    git push -u origin aws-deploy
    ```
 
-2. Trong AWS Console → **CodePipeline → Settings → Connections**, chọn region `ap-southeast-2`, tạo GitHub connection, chấp nhận quyền và copy ARN (dạng `arn:aws:codeconnections:ap-southeast-2:...`). Nếu bạn đã tạo connection ở region khác, tạo lại ở Sydney; stack không dùng được connection ở region khác.
-3. Cài AWS CLI nếu máy chưa có, rồi chạy `aws configure` với quyền tạo EC2/IAM/S3/CodePipeline/CodeBuild/CodeDeploy/CloudFront/Budgets. Không commit credentials vào repo.
-4. Chọn email nhận cảnh báo chi phí; bạn sẽ cần xác nhận link trong email SNS.
+2. Trong AWS Console → **CodePipeline → Settings → Connections**, chọn region `ap-southeast-2`, tạo GitHub connection, chấp nhận quyền và copy ARN (dạng `arn:aws:codeconnections:ap-southeast-2:...`). Connection phải ở cùng region với stack.
+3. Chọn email nhận cảnh báo chi phí; bạn sẽ cần xác nhận link trong email SNS.
 
 ### 4.2 Tạo SSM parameters cho Admin
 
-Tạo **trước khi tạo stack** là được, vì template chỉ định nghĩa `/smartedu/app-origin`, không định nghĩa hai tham số Admin. Thay giá trị bằng tài khoản thật của bạn; không ghi vào file:
+Tạo **trước khi deploy** để lần deploy đầu tiên có thể tạo Admin. Template chỉ định nghĩa `/smartedu/app-origin`, không định nghĩa hai tham số Admin. Thay giá trị bằng tài khoản thật; không ghi vào file:
 
 ```bash
 aws ssm put-parameter --region ap-southeast-2 --name /smartedu/admin-email \
@@ -72,11 +79,13 @@ aws ssm put-parameter --region ap-southeast-2 --name /smartedu/admin-password \
   --type SecureString --value 'MatKhauDaiTu8KyTuTroLen'
 ```
 
-Nếu bạn đã tạo hai tham số này ở region khác, tạo lại ở `ap-southeast-2`. Script `03-application-start.sh` sẽ đọc hai tham số này trong cùng region và gọi `db/admin.js` bên trong container. Nếu chưa có tham số, deployment vẫn tiếp tục nhưng chưa có tài khoản Admin.
+Script `03-application-start.sh` đọc hai tham số này trong cùng region và gọi `db/admin.js` bên trong container. Nếu chưa có tham số, deployment vẫn tiếp tục nhưng chưa có tài khoản Admin.
 
-### 4.3 Tạo stack
+### 4.3 Cập nhật stack
 
-Quan trọng: chọn **Sydney (`ap-southeast-2`)** ở góc phải Console rồi upload file `infra/cloudformation/smartedu.yaml` **mới nhất** (bản đã đổi sang `AWS::ECR::Repository`). Nếu dùng CLI:
+Stack đã tồn tại, nên **Update stack** với template mới nhất; không cần tạo lại nếu stack đang ở trạng thái ổn định. Chọn **Sydney (`ap-southeast-2`)** và upload `infra/cloudformation/smartedu.yaml`.
+
+Nếu dùng CLI:
 
 ```bash
 aws cloudformation deploy \
@@ -93,47 +102,67 @@ aws cloudformation deploy \
       EnableCloudFront='false'
 ```
 
-Trên Console, tham số `EnableCloudFront` mặc định là `false`, nên stack vẫn tạo được khi tài khoản chưa được xác minh cho CloudFront; dịch vụ sẽ chạy HTTP trên `InstancePublicDns`. Sau khi AWS Support xác minh, chạy **Update stack** với `EnableCloudFront=true` để bật HTTPS qua CloudFront.
+Trên Console, tham số `EnableCloudFront` mặc định là `false`, nên stack vẫn cập nhật được khi tài khoản chưa được xác minh cho CloudFront; dịch vụ chạy HTTP trên `InstancePublicDns`. Sau khi AWS Support xác minh, chạy **Update stack** với `EnableCloudFront=true` để bật HTTPS.
 
-Tick capability **IAM** khi dùng Console. Sau khi stack xong: vào email xác nhận subscription SNS, rồi xem tab **Outputs** để lấy `SiteUrl`, `InstancePublicDns` và `ImageRepositoryUri`.
+Tick capability **IAM** khi dùng Console. Sau khi stack xong, xem tab **Outputs** để lấy `SiteUrl` và `InstancePublicDns`.
 
-Nếu gặp lỗi `Policy arn:aws:iam::aws:policy/AWSCodeDeployRole does not exist or is not attachable`, bạn đang dùng template cũ. ARN đúng là `arn:aws:iam::aws:policy/service-role/AWSCodeDeployRole` (có `service-role/`). Hãy upload lại file mới. Stack đã chuyển sang `ROLLBACK_COMPLETE` không update được: đợi rollback kết thúc, **Delete stack**, rồi Create stack lại từ đầu.
+Nếu stack đang ở `ROLLBACK_COMPLETE`, CloudFormation không update được: đợi rollback kết thúc, **Delete stack**, rồi Create stack lại từ đầu bằng template mới.
 
-Nếu gặp lỗi `Encountered unsupported properties in {/Budget}: [Amount]`, template cũ đặt `Amount` trực tiếp trong `Budget`. Bản mới dùng `Budget.BudgetLimit.Amount` kèm `Unit: USD`. Cũng cần xóa stack đã rollback rồi tạo lại.
+### 4.4 Chạy pipeline và kiểm tra
 
-Nếu gặp lỗi `AWS CodeBuild curated image is not supported for projects with environment type LINUX_CONTAINER and compute type BUILD_GENERAL1_SMALL`, template cũ dùng image `amazonlinux2023-x86_64-standard:5.0`. Bản mới dùng `aws/codebuild/standard:7.0` — Ubuntu 22.04, có Node 24 mặc định và hỗ trợ `LINUX_CONTAINER` + `BUILD_GENERAL1_SMALL`.
+1. Vào **CodePipeline → smartedu-pipeline**, bấm **Release change**. Pipeline chỉ còn **Source** và **Deploy**; không còn stage Build.
+2. Stage **Source** phải xanh. Nếu đỏ, kiểm tra GitHub connection đã **Available** chưa.
+3. Stage **Deploy** chạy CodeDeploy. Lần đầu có thể mất 5–15 phút vì EC2 phải `npm ci`, build TypeScript/Vite và build Docker image. Theo dõi **CodeDeploy → Applications → smartedu-app → Deployments**.
+4. Khi Deploy xanh, mở `SiteUrl/api/health` → phải trả `{"status":"ok","database":true}`.
+5. Mở `SiteUrl`, đăng nhập bằng Admin đã khai báo ở SSM. Không có sinh viên/sách mẫu vì không chạy seed.
+6. Tạo thử một lớp, một sinh viên, một buổi điểm danh và một lượt mượn/trả để kiểm tra ghi dữ liệu.
+7. Chạy lại pipeline hoặc restart container; kiểm tra dữ liệu vẫn còn (volume `/var/lib/smartedu`).
+8. Vào **Billing → Budgets** xác nhận hai budget `$1` và `$5` đang active.
 
-Nếu pipeline báo `Error calling startBuild: Cannot have more than 0 builds in queue for the account` (`AccountLimitExceededException`), đây là **quota CodeBuild của tài khoản bằng 0**, không phải lỗi template hay mã nguồn. Build chưa hề chạy nên không có log CodeBuild. Cách xử lý:
+### 4.5 Khi Deploy đỏ
 
-1. Vào **Service Quotas → AWS services → CodeBuild**, kiểm tra quota **Concurrent builds** / **Builds in queue**. Nếu là 0, chọn **Request quota increase** lên tối thiểu 1.
-2. Nếu không thấy quota hoặc yêu cầu bị từ chối, mở **AWS Support case** (Account and billing hoặc Service Quotas) với nội dung: tài khoản mới dùng Free plan, cần bật CodeBuild và tăng quota builds-in-queue từ 0 lên 1 tại `ap-southeast-2`; gửi kèm nguyên văn lỗi và Request ID.
-3. Sau khi AWS xác nhận, quay lại CodePipeline bấm **Release change**. Không cần tạo lại stack.
+Mở **CodeDeploy → Deployments → deployment gần nhất → Events** để xem hook nào lỗi. Các lỗi thường gặp:
 
-### 4.4 Kiểm tra sau deploy
+- **No instances available**: CodeDeploy agent chưa đăng ký. Kiểm tra trên EC2 bằng EC2 Instance Connect:
 
-1. Pipeline chạy tự động khi push lên `aws-deploy`. Xem log CodeBuild nếu có lỗi; lỗi ECR login thường do region/connection sai hoặc role CodeBuild thiếu quyền.
-2. Mở `SiteUrl/api/health` → phải trả `{"status":"ok","database":true}`.
-3. Mở `SiteUrl`, đăng nhập bằng Admin đã khai báo ở SSM. Không có sinh viên/sách mẫu vì không chạy seed.
-4. Tạo thử một lớp, một sinh viên, một buổi điểm danh và một lượt mượn/trả để kiểm tra ghi dữ liệu.
-5. Chạy lại pipeline hoặc restart container; kiểm tra dữ liệu vẫn còn (volume `/var/lib/smartedu`).
-6. Vào **Billing → Budgets** xác nhận hai budget `$1` và `$5` đang active.
+  ```bash
+  sudo systemctl status codedeploy-agent --no-pager
+  sudo tail -n 50 /var/log/aws/codedeploy-agent/codedeploy-agent.log
+  sudo tail -n 50 /var/log/cloud-init-output.log
+  ```
+
+- **`/opt/smartedu/deploy.env` is missing**: userdata chưa chạy xong hoặc lỗi trước bước ghi file. Xem `cloud-init-output.log`; có thể phải thay instance hoặc chạy lại userdata.
+- **Docker build lỗi hoặc bị kill**: kiểm tra swap và RAM:
+
+  ```bash
+  swapon --show
+  free -h
+  sudo docker logs --tail 100 smartedu
+  ```
+
+  Script `01-before-install.sh` tạo swap 2 GiB nếu chưa có. Nếu vẫn hết RAM, đổi `InstanceType` sang `t3.small`.
+- **Health check fail**: xem log container và biến môi trường:
+
+  ```bash
+  sudo docker ps -a
+  sudo docker logs --tail 100 smartedu
+  sudo cat /opt/smartedu/smartedu.env
+  ```
+
+- **CodeBuild quota error**: chỉ xuất hiện nếu pipeline cũ vẫn còn stage Build. Cập nhật stack bằng template mới để bỏ stage này, hoặc mở AWS Support case xin tăng quota CodeBuild.
 
 ## 5. Điểm còn hạn chế
 
-- **Chưa deploy thật**, chưa có bằng chứng chạy trên AWS. Máy chuẩn bị cũng chưa có AWS CLI hoặc `~/.aws`.
-- Image nằm ở **ECR private** trong cùng tài khoản/region; EC2 kéo image bằng instance role. Không public pull, nhưng vẫn không đưa secret hay dữ liệu người dùng thật vào image.
-- Repository ECR phải **rỗng** thì CloudFormation mới xóa được stack. Xóa image trước khi xóa stack (xem mục 6).
+- Build chạy trên chính EC2 nên deploy chậm hơn CodeBuild và dùng CPU/RAM của instance; swap giúp tránh OOM nhưng không nhanh hơn.
+- Image không còn nằm trong ECR; mỗi lần deploy instance build lại từ source. ECR/CodeBuild trong template là tùy chọn, không dùng.
 - CloudFront origin là public DNS của EC2; **không stop/start instance** nếu không muốn đổi origin. Muốn tiết kiệm khi nghỉ demo thì xóa stack (và chấp nhận mất dữ liệu trên EBS) hoặc stop instance rồi cập nhật lại origin.
-- Rate limiter vẫn nằm trong memory của một tiến trình; kiến trúc này chỉ đúng với **một instance**.
+- Rate limiter nằm trong memory của một tiến trình; kiến trúc này chỉ đúng với **một instance**.
 - Chưa có backup tự động, custom domain, WAF, ECS, PostgreSQL/RDS, Cognito hay S3 storage adapter. Xem `docs/AWS_MIGRATION.md` cho lộ trình dài hạn.
 
 ## 6. Dọn dẹp để tránh tính tiền
 
 ```bash
-aws ecr batch-delete-image --region ap-southeast-2 \
-  --repository-name smartedu --image-ids imageTag=latest
-
 aws cloudformation delete-stack --region ap-southeast-2 --stack-name smartedu-demo
 ```
 
-Nếu `delete-stack` báo repository không rỗng, xóa hết image/tag trong Console ECR rồi chạy lại lệnh xóa stack. Sau đó kiểm tra EC2 → Volumes và EC2 → Elastic IPs (nếu từng tạo thủ công) để chắc không còn tài nguyên sót. Xóa bucket artifact nếu CloudFormation không xóa do bucket còn object.
+Sau đó kiểm tra EC2 → Volumes và EC2 → Elastic IPs (nếu từng tạo thủ công) để chắc không còn tài nguyên sót. Xóa bucket artifact nếu CloudFormation không xóa do bucket còn object.

@@ -1,16 +1,25 @@
 #!/bin/bash
 set -euo pipefail
 source /opt/smartedu/deploy.env
-source /opt/smartedu/release/image-uri.env
 
+docker rm -f smartedu >/dev/null 2>&1 || true
 docker run -d \
   --name smartedu \
   --restart unless-stopped \
   --env-file /opt/smartedu/smartedu.env \
   -v /var/lib/smartedu:/app/.data \
   -p 80:3001 \
-  "$IMAGE_URI:latest"
+  smartedu:latest
 echo "SmartEdu container started."
+
+# Wait for the HTTP server before running the Admin bootstrap so the database
+# is not touched while the container is still starting.
+for attempt in $(seq 1 30); do
+  if curl -fsS http://127.0.0.1/api/health >/dev/null 2>&1; then
+    break
+  fi
+  sleep 2
+done
 
 # Bootstrap the first Admin only when the operator has stored SSM parameters.
 # The demo seed is never run in the deployed environment.

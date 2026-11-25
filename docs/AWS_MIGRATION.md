@@ -20,8 +20,9 @@ Frontend React/Vite gọi API bằng đường dẫn cấu hình. Express routes
 ## Đã chuẩn bị trong source và repo
 
 - `Dockerfile` + `.dockerignore`: build Node 24, runtime migrate rồi chạy server, healthcheck `/api/health`, không đóng gói runtime data/secrets.
-- `infra/cloudformation/smartedu.yaml`: EC2 t3.micro + 2 EBS, ECR private trong cùng region, S3 artifact, CloudFront HTTPS, IAM, CodeBuild/CodeDeploy/CodePipeline, SNS + AWS Budgets. Không dùng Fargate/ALB/RDS. Dùng ECR private vì Free plan bị gắn với `ap-southeast-2` và resource CloudFormation ECR Public chỉ hỗ trợ `us-east-1`.
-- `buildspec.yml`, `appspec.yml`, `scripts/deploy/*.sh`: test/build/push image và deploy rolling trên một instance.
+- `infra/cloudformation/smartedu.yaml`: EC2 t3.micro + 2 EBS, S3 artifact, CloudFront HTTPS tùy chọn, IAM, CodeDeploy/CodePipeline, SNS + AWS Budgets. Không dùng Fargate/ALB/RDS. ECR private và CodeBuild vẫn có trong template nhưng không nằm trong luồng deploy hiện tại.
+- `appspec.yml`, `scripts/deploy/*.sh`: CodeDeploy copy source lên EC2, build Docker image tại chỗ, thay container và kiểm tra health. `buildspec.yml` là buildspec CodeBuild cũ, không được pipeline hiện tại dùng.
+- Lý do bỏ CodeBuild khỏi luồng chính: tài khoản Free plan mới có thể có quota builds-in-queue bằng 0; build trên EC2 không phụ thuộc quota này.
 - `db/admin.ts`: tạo Admin đầu tiên từ SSM parameter; production **không chạy seed demo**.
 - API, nghiệp vụ, truy cập database và file storage có module riêng.
 - Biến môi trường cho host/port/origin/database/storage/API base; frontend dùng `/api` mặc định.

@@ -1,6 +1,6 @@
 # Công việc SmartEdu
 
-Cập nhật: 25/11/2026 — bổ sung A05/A06/A07. Đọc [AGENTS.md](AGENTS.md) và [PROGRESS.md](PROGRESS.md) trước khi tiếp tục.
+Cập nhật: 25/11/2026 — bổ sung A05/A06/A07/A08. Đọc [AGENTS.md](AGENTS.md) và [PROGRESS.md](PROGRESS.md) trước khi tiếp tục.
 
 ## Chạy local trên macOS — 20/11/2026
 
@@ -67,7 +67,19 @@ Cập nhật: 25/11/2026 — bổ sung A05/A06/A07. Đọc [AGENTS.md](AGENTS.md
 - [x] Ghi mục xử lý quota trong `docs/AWS_DEPLOY_GUIDE.md` và checkpoint PROGRESS.
 - [ ] Người dùng kiểm tra **Service Quotas → CodeBuild** và mở AWS Support case xin bật CodeBuild/tăng quota builds-in-queue lên 1 tại `ap-southeast-2`.
 - [ ] Sau khi AWS duyệt: bấm **Release change**, chờ Build và Deploy xanh.
-- [ ] Nếu AWS không bật CodeBuild: chuyển pipeline sang build Docker trực tiếp trên EC2 qua CodeDeploy (không dùng CodeBuild).
+- [x] Nếu AWS không bật CodeBuild: chuyển pipeline sang build Docker trực tiếp trên EC2 qua CodeDeploy (không dùng CodeBuild) — đã làm ở A08.
+
+## A08 — Build Docker trên EC2 qua CodeDeploy — 25/11/2026
+
+- [x] Bỏ stage Build khỏi pipeline; Deploy nhận trực tiếp `SourceArtifact`.
+- [x] `appspec.yml` copy source vào `/opt/smartedu/app`, tăng timeout build lên 3600 giây.
+- [x] Script deploy bỏ ECR login/pull, build `smartedu:latest` trên EC2, thay container sau khi build xong, chờ health trước khi tạo Admin.
+- [x] Thêm swap 2 GiB trong userdata và hook `BeforeInstall`; thêm quyền S3 artifact cho CodeDeploy service role.
+- [x] Cập nhật `docs/AWS_DEPLOY_GUIDE.md`, `docs/AWS_MIGRATION.md`, `docs/IMPLEMENTATION_STATUS.md`.
+- [x] Kiểm tra YAML template/appspec, `cfn-props-ok`, `bash -n` script deploy, `git diff --check` qua.
+- [ ] Người dùng **Update stack** bằng template mới tại `ap-southeast-2`, bấm **Release change**.
+- [ ] Theo dõi CodeDeploy: instance phải ở trạng thái healthy, build image trên EC2 thành công, container `smartedu` chạy và `/api/health` trả ok.
+- [ ] Kiểm tra đăng nhập Admin, persistence sau deploy/restart và Budgets.
 
 ## Đồng bộ GitHub
 

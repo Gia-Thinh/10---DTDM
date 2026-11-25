@@ -73,6 +73,21 @@ Cập nhật: 24/11/2026 — giờ Việt Nam.
 - File đổi: `docs/AWS_DEPLOY_GUIDE.md` (mục xử lý quota CodeBuild), PROGRESS/TODO. Không đổi template hay mã ứng dụng.
 - Bước tiếp theo: người dùng kiểm tra Service Quotas → CodeBuild và mở AWS Support case xin bật CodeBuild/tăng quota builds-in-queue lên 1 tại `ap-southeast-2`; sau khi được duyệt bấm **Release change**. Nếu AWS không bật, chuyển sang phương án build Docker trên EC2 qua CodeDeploy (không dùng CodeBuild).
 
+## A08 — Build Docker trên EC2 qua CodeDeploy — 25/11/2026
+
+- Quyết định của người dùng: chuyển hẳn sang build Docker trực tiếp trên EC2 qua CodeDeploy, chấp nhận deploy chậm, để không phụ thuộc quota CodeBuild bằng 0.
+- Pipeline đổi từ **Source → Build → Deploy** thành **Source → Deploy**. Stage Deploy nhận `SourceArtifact` thay vì `BuildArtifact`; CodeBuild không còn được gọi.
+- `appspec.yml`: copy toàn bộ source vào `/opt/smartedu/app`; bỏ artifact `image-uri.env`; `AfterInstall` timeout tăng lên 3600 giây vì build trên t3.micro.
+- `scripts/deploy/00-application-stop.sh`: không xóa container cũ; container chỉ bị thay sau khi build mới thành công.
+- `scripts/deploy/01-before-install.sh`: xóa source cũ, tạo swap 2 GiB nếu chưa có, đảm bảo Docker chạy.
+- `scripts/deploy/02-after-install.sh`: bỏ ECR login/pull; ghi env runtime rồi `docker build -t smartedu:latest` tại `/opt/smartedu/app`.
+- `scripts/deploy/03-application-start.sh`: bỏ `image-uri.env`; thay container bằng image vừa build, chờ health rồi mới chạy Admin bootstrap.
+- `infra/cloudformation/smartedu.yaml`: thêm swap vào userdata, ghi `deploy.env` sớm hơn, thêm quyền đọc artifact S3 cho CodeDeploy service role, bỏ stage Build. ECR/CodeBuild vẫn còn trong template nhưng không dùng.
+- `buildspec.yml`: giữ lại làm tài liệu cho phương án CodeBuild tương lai, ghi rõ pipeline hiện tại không dùng.
+- Docs: cập nhật `docs/AWS_DEPLOY_GUIDE.md`, `docs/AWS_MIGRATION.md`, `docs/IMPLEMENTATION_STATUS.md` theo luồng build trên EC2.
+- Kiểm tra: parse YAML template + `appspec.yml` qua; quét property CloudFormation `cfn-props-ok`; `bash -n` toàn bộ script deploy qua; `git diff --check` qua. Chưa chạy được CodeDeploy thật vì không có AWS CLI.
+- Bước tiếp theo: người dùng **Update stack** bằng template mới tại `ap-southeast-2`, bấm **Release change**, theo dõi CodeDeploy; nếu Deploy đỏ, gửi event/hook lỗi để sửa tiếp.
+
 ## Chạy local trên macOS — 20/11/2026
 
 - Yêu cầu: người dùng cần bản Node global và chạy demo local trên máy macOS 12 (Intel) tại `/Users/congphan/Documents/DTDM/10---DTDM` — đây là vị trí source hiện tại trên máy này; bản Windows `C:\Mon_Hoc\DienToanDamMay\web\SmartEdu` trong các checkpoint cũ không còn dùng ở đây.
@@ -238,5 +253,6 @@ Nghiệp vụ demo chính đã có. Các phần kiểm thử chưa bao phủ h�
 | 25/11/2026 | A05 | CodeBuild báo image AL2023 không hỗ trợ LINUX_CONTAINER/SMALL; đổi sang `aws/codebuild/standard:7.0`, static check template qua |
 | 25/11/2026 | A06 | CloudFront từ chối tài khoản chưa xác minh; thêm `EnableCloudFront` (mặc định false), chạy HTTP tạm trên EC2, cookie secure theo origin, static check qua |
 | 25/11/2026 | A07 | Pipeline Build fail do quota CodeBuild tài khoản bằng 0; xác nhận local pass, ghi hướng dẫn Service Quotas/Support, chưa deploy được |
+| 25/11/2026 | A08 | Chuyển pipeline sang Source → CodeDeploy, EC2 tự build Docker image; thêm swap, sửa scripts/appspec/template; static check qua, chờ deploy thật |
 
 
