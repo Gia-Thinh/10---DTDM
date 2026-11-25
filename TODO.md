@@ -96,7 +96,7 @@ Cập nhật: 25/11/2026 — bổ sung A05/A06/A07/A08/A09/A10. Đọc [AGENTS.m
 
 - [x] Xác nhận qua SSM Run Command: không có `/opt/codedeploy-agent` và log agent trên EC2.
 - [x] Thêm managed policy `AmazonEC2RoleforAWSCodeDeploy` cho instance role.
-- [x] Đổi userdata sang installer `latestv2` (agent 2.x, không cần Ruby) và bỏ gói `ruby`.
+- [x] Đổi userdata sang installer `latestv2` (agent 2.x, không cần Ruby), bỏ gói `ruby` và `curl` (AL2023 có `curl-minimal` gây xung đột).
 - [x] Ghi lệnh cài agent thủ công bằng `AWS-RunShellScript` trong `docs/AWS_DEPLOY_GUIDE.md`.
 - [ ] Người dùng **Update stack** để cập nhật IAM policy.
 - [ ] Chạy Run Command cài Docker + CodeDeploy agent trên instance hiện tại; xác nhận `systemctl status codedeploy-agent` là running.

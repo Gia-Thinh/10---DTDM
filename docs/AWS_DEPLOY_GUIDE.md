@@ -129,7 +129,8 @@ Các lỗi thường gặp:
 
   ```bash
   set -euxo pipefail
-  sudo dnf install -y docker wget curl unzip
+  # AL2023 ships curl-minimal; installing "curl" conflicts with it.
+  sudo dnf install -y docker wget unzip
   sudo systemctl enable --now docker
   sudo wget -q https://aws-codedeploy-ap-southeast-2.s3.ap-southeast-2.amazonaws.com/latestv2/install -O /tmp/codedeploy-install
   sudo chmod +x /tmp/codedeploy-install

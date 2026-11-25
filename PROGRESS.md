@@ -102,9 +102,9 @@ Cập nhật: 24/11/2026 — giờ Việt Nam.
 ## A10 — CodeDeploy agent chưa được cài — 25/11/2026
 
 - Bằng chứng từ SSM Run Command trên instance `i-00230470dcedfe1e1`: `/var/log/aws/codedeploy-agent/codedeploy-agent.log` và `/opt/codedeploy-agent/deployment-root` đều **không tồn tại**. Agent chưa được cài, nên deployment fail ngay `ApplicationStop` sau 0 giây; không phải lỗi script/appspec.
-- Nguyên nhân userdata: bản cũ cài `ruby` rồi dùng installer `latest/` (agent 1.8). Trên AL2023, installer/Ruby 3.2 có thể lỗi, và userdata `set -e` dừng trước khi cài agent, nên `/opt/smartedu/deploy.env` cũng không được tạo.
+- Nguyên nhân userdata (đã xác nhận bằng output Run Command): lệnh đầu `dnf install -y docker ruby wget unzip curl` fail vì AL2023 có sẵn `curl-minimal`, xung đột với package `curl`. Userdata dùng `set -e` nên dừng ngay, không cài Docker/CodeDeploy agent và không tạo `/opt/smartedu/deploy.env`.
 - Thiếu quyền: instance role chưa có managed policy `AmazonEC2RoleforAWSCodeDeploy`, nên agent có cài cũng không poll được deployment.
-- Sửa template: thêm `arn:aws:iam::aws:policy/service-role/AmazonEC2RoleforAWSCodeDeploy`; userdata bỏ `ruby`, dùng installer `latestv2/install` (agent 2.x không cần Ruby).
+- Sửa template: thêm `arn:aws:iam::aws:policy/service-role/AmazonEC2RoleforAWSCodeDeploy`; userdata bỏ `ruby` và `curl`, dùng installer `latestv2/install` (agent 2.x không cần Ruby).
 - Sửa instance hiện tại: hướng dẫn chạy **AWS-RunShellScript** qua SSM để cài Docker + agent `latestv2`, tạo `/opt/smartedu/deploy.env`, bật `codedeploy-agent`. Docs đã thêm lệnh cụ thể.
 - Kiểm tra: parse YAML + quét property CloudFormation qua; `git diff --check` qua.
 - Bước tiếp theo: **Update stack** để thêm IAM policy, chạy Run Command cài agent trên instance hiện tại, xác nhận agent `running`, rồi **Release change**. Deployment phải qua `BeforeInstall` thay vì fail `ApplicationStop`.
