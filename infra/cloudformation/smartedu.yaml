@@ -150,6 +150,8 @@ Resources:
             Action: sts:AssumeRole
       ManagedPolicyArns:
         - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+        # Required by the CodeDeploy agent to poll for deployments.
+        - arn:aws:iam::aws:policy/service-role/AmazonEC2RoleforAWSCodeDeploy
         - arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly
         - arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy
       Policies:
@@ -207,7 +209,7 @@ Resources:
           Fn::Base64: !Sub |
             #!/bin/bash
             set -euxo pipefail
-            dnf install -y docker ruby wget unzip curl
+            dnf install -y docker wget unzip curl
             if ! command -v aws >/dev/null 2>&1; then
               curl -fsSL https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip -o /tmp/awscliv2.zip
               unzip -q /tmp/awscliv2.zip -d /tmp
@@ -228,7 +230,8 @@ Resources:
             echo "AWS_REGION=${AWS::Region}" > /opt/smartedu/deploy.env
 
             cd /home/ec2-user
-            wget -q https://aws-codedeploy-${AWS::Region}.s3.${AWS::Region}.amazonaws.com/latest/install -O /tmp/codedeploy-install
+            # latestv2 is agent 2.x, which does not require Ruby on AL2023.
+            wget -q https://aws-codedeploy-${AWS::Region}.s3.${AWS::Region}.amazonaws.com/latestv2/install -O /tmp/codedeploy-install
             chmod +x /tmp/codedeploy-install
             /tmp/codedeploy-install auto
             systemctl enable --now codedeploy-agent

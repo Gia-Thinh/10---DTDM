@@ -99,6 +99,16 @@ Cập nhật: 24/11/2026 — giờ Việt Nam.
 - Kiểm tra: parse YAML + quét property CloudFormation qua; `git diff --check` qua.
 - Bước tiếp theo: push commit, **Update stack**, **Release change**; deployment mới phải bắt đầu từ `BeforeInstall` (ApplicationStop được bỏ qua). Nếu `BeforeInstall`/`AfterInstall` lỗi, lấy log qua SSM.
 
+## A10 — CodeDeploy agent chưa được cài — 25/11/2026
+
+- Bằng chứng từ SSM Run Command trên instance `i-00230470dcedfe1e1`: `/var/log/aws/codedeploy-agent/codedeploy-agent.log` và `/opt/codedeploy-agent/deployment-root` đều **không tồn tại**. Agent chưa được cài, nên deployment fail ngay `ApplicationStop` sau 0 giây; không phải lỗi script/appspec.
+- Nguyên nhân userdata: bản cũ cài `ruby` rồi dùng installer `latest/` (agent 1.8). Trên AL2023, installer/Ruby 3.2 có thể lỗi, và userdata `set -e` dừng trước khi cài agent, nên `/opt/smartedu/deploy.env` cũng không được tạo.
+- Thiếu quyền: instance role chưa có managed policy `AmazonEC2RoleforAWSCodeDeploy`, nên agent có cài cũng không poll được deployment.
+- Sửa template: thêm `arn:aws:iam::aws:policy/service-role/AmazonEC2RoleforAWSCodeDeploy`; userdata bỏ `ruby`, dùng installer `latestv2/install` (agent 2.x không cần Ruby).
+- Sửa instance hiện tại: hướng dẫn chạy **AWS-RunShellScript** qua SSM để cài Docker + agent `latestv2`, tạo `/opt/smartedu/deploy.env`, bật `codedeploy-agent`. Docs đã thêm lệnh cụ thể.
+- Kiểm tra: parse YAML + quét property CloudFormation qua; `git diff --check` qua.
+- Bước tiếp theo: **Update stack** để thêm IAM policy, chạy Run Command cài agent trên instance hiện tại, xác nhận agent `running`, rồi **Release change**. Deployment phải qua `BeforeInstall` thay vì fail `ApplicationStop`.
+
 ## Chạy local trên macOS — 20/11/2026
 
 - Yêu cầu: người dùng cần bản Node global và chạy demo local trên máy macOS 12 (Intel) tại `/Users/congphan/Documents/DTDM/10---DTDM` — đây là vị trí source hiện tại trên máy này; bản Windows `C:\Mon_Hoc\DienToanDamMay\web\SmartEdu` trong các checkpoint cũ không còn dùng ở đây.
@@ -266,5 +276,6 @@ Nghiệp vụ demo chính đã có. Các phần kiểm thử chưa bao phủ h�
 | 25/11/2026 | A07 | Pipeline Build fail do quota CodeBuild tài khoản bằng 0; xác nhận local pass, ghi hướng dẫn Service Quotas/Support, chưa deploy được |
 | 25/11/2026 | A08 | Chuyển pipeline sang Source → CodeDeploy, EC2 tự build Docker image; thêm swap, sửa scripts/appspec/template; static check qua, chờ deploy thật |
 | 25/11/2026 | A09 | Deployment mới vẫn fail ApplicationStop do con trỏ deployment cũ; thêm group `smartedu-ec2-v2`, pipeline dùng group mới; static check qua |
+| 25/11/2026 | A10 | SSM xác nhận CodeDeploy agent chưa cài; thêm IAM policy cho agent, đổi userdata sang latestv2, ghi lệnh cài thủ công; static check qua |
 
 

@@ -125,7 +125,24 @@ Mở **CodeDeploy → Deployments → deployment gần nhất → Events** để
 
 Các lỗi thường gặp:
 
-- **No instances available**: CodeDeploy agent chưa đăng ký. Kiểm tra trên EC2 bằng EC2 Instance Connect:
+- **ApplicationStop failed sau 0 giây và không có `/opt/codedeploy-agent`**: CodeDeploy agent **chưa được cài**. Userdata cũ dùng installer `latest/` (agent 1.8 cần Ruby) và có thể đã dừng trước khi cài agent trên AL2023. Cài agent 2.x thủ công bằng **Systems Manager → Run Command → AWS-RunShellScript**:
+
+  ```bash
+  set -euxo pipefail
+  sudo dnf install -y docker wget curl unzip
+  sudo systemctl enable --now docker
+  sudo wget -q https://aws-codedeploy-ap-southeast-2.s3.ap-southeast-2.amazonaws.com/latestv2/install -O /tmp/codedeploy-install
+  sudo chmod +x /tmp/codedeploy-install
+  sudo /tmp/codedeploy-install auto
+  sudo systemctl enable --now codedeploy-agent
+  sudo mkdir -p /opt/smartedu
+  echo "AWS_REGION=ap-southeast-2" | sudo tee /opt/smartedu/deploy.env
+  sudo systemctl status codedeploy-agent --no-pager
+  ```
+
+  Sau đó kiểm tra `/var/log/aws/codedeploy-agent/codedeploy-agent.log` và chờ agent đăng ký với CodeDeploy. Template mới đã thêm managed policy `AmazonEC2RoleforAWSCodeDeploy` cho instance role và dùng installer `latestv2` cho instance tạo mới.
+
+- **No instances available**: CodeDeploy agent chưa đăng ký. Kiểm tra trên EC2 bằng SSM Session Manager:
 
   ```bash
   sudo systemctl status codedeploy-agent --no-pager
@@ -133,7 +150,7 @@ Các lỗi thường gặp:
   sudo tail -n 50 /var/log/cloud-init-output.log
   ```
 
-- **`ApplicationStop` failed sau 0 giây**: CodeDeploy lấy script `ApplicationStop` từ deployment trước. Group cũ `smartedu-ec2` đã có con trỏ tới một deployment fail, nên mọi deployment sau vẫn chạy lại script đó dù appspec mới đã bỏ hook. Template mới tạo thêm group `smartedu-ec2-v2` không có lịch sử và pipeline dùng group này; lần deploy đầu của group mới sẽ bỏ qua `ApplicationStop`. Cần **Update stack** bằng template mới rồi **Release change**; không **Retry deployment** cũ.
+- **Agent đã cài nhưng `ApplicationStop` vẫn lỗi**: kiểm tra `/var/log/aws/codedeploy-agent/codedeploy-agent.log`. Nếu agent còn trỏ tới deployment cũ, dùng group `smartedu-ec2-v2` (template mới) và bấm **Release change**, không **Retry deployment** cũ.
 - **`/opt/smartedu/deploy.env` is missing**: userdata chưa chạy xong hoặc lỗi trước bước ghi file. Xem `cloud-init-output.log`; có thể phải thay instance hoặc chạy lại userdata.
 - **Docker build lỗi hoặc bị kill**: kiểm tra swap và RAM:
 

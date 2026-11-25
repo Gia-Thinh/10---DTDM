@@ -1,6 +1,6 @@
 # Công việc SmartEdu
 
-Cập nhật: 25/11/2026 — bổ sung A05/A06/A07/A08/A09. Đọc [AGENTS.md](AGENTS.md) và [PROGRESS.md](PROGRESS.md) trước khi tiếp tục.
+Cập nhật: 25/11/2026 — bổ sung A05/A06/A07/A08/A09/A10. Đọc [AGENTS.md](AGENTS.md) và [PROGRESS.md](PROGRESS.md) trước khi tiếp tục.
 
 ## Chạy local trên macOS — 20/11/2026
 
@@ -91,6 +91,16 @@ Cập nhật: 25/11/2026 — bổ sung A05/A06/A07/A08/A09. Đọc [AGENTS.md](A
 - [ ] Push commit, **Update stack**, bấm **Release change**.
 - [ ] Xác nhận deployment mới bắt đầu từ `BeforeInstall`, không còn `ApplicationStop`.
 - [ ] Nếu `BeforeInstall`/`AfterInstall`/`ApplicationStart` lỗi: lấy log qua SSM Session Manager và sửa tiếp.
+
+## A10 — CodeDeploy agent chưa được cài — 25/11/2026
+
+- [x] Xác nhận qua SSM Run Command: không có `/opt/codedeploy-agent` và log agent trên EC2.
+- [x] Thêm managed policy `AmazonEC2RoleforAWSCodeDeploy` cho instance role.
+- [x] Đổi userdata sang installer `latestv2` (agent 2.x, không cần Ruby) và bỏ gói `ruby`.
+- [x] Ghi lệnh cài agent thủ công bằng `AWS-RunShellScript` trong `docs/AWS_DEPLOY_GUIDE.md`.
+- [ ] Người dùng **Update stack** để cập nhật IAM policy.
+- [ ] Chạy Run Command cài Docker + CodeDeploy agent trên instance hiện tại; xác nhận `systemctl status codedeploy-agent` là running.
+- [ ] **Release change**, xác nhận deployment qua `BeforeInstall` và build image trên EC2.
 
 ## Đồng bộ GitHub
 
