@@ -107,7 +107,18 @@ Cập nhật: 24/11/2026 — giờ Việt Nam.
 - Sửa template: thêm `arn:aws:iam::aws:policy/service-role/AmazonEC2RoleforAWSCodeDeploy`; userdata bỏ `ruby` và `curl`, dùng installer `latestv2/install` (agent 2.x không cần Ruby).
 - Sửa instance hiện tại: hướng dẫn chạy **AWS-RunShellScript** qua SSM để cài Docker + agent `latestv2`, tạo `/opt/smartedu/deploy.env`, bật `codedeploy-agent`. Docs đã thêm lệnh cụ thể.
 - Kiểm tra: parse YAML + quét property CloudFormation qua; `git diff --check` qua.
-- Bước tiếp theo: **Update stack** để thêm IAM policy, chạy Run Command cài agent trên instance hiện tại, xác nhận agent `running`, rồi **Release change**. Deployment phải qua `BeforeInstall` thay vì fail `ApplicationStop`.
+- Kết quả thực tế: người dùng **Update stack** bằng template đã sửa → EC2 được thay bằng instance mới `i-03e2f7f1d8f50921c`, userdata chạy thành công nên Docker và CodeDeploy agent `2.x` được cài sẵn (không cần chạy Run Command cài thủ công). Pipeline **Release change** với group `smartedu-ec2-v2` → deployment thành công (Stage Deploy xanh theo báo cáo/ảnh của người dùng, 18/11/2026 lúc 18:05 theo ảnh chụp màn hình ngày 25/11/2026).
+
+## A11 — Deploy AWS thành công — 25/11/2026
+
+- Trạng thái: pipeline `smartedu-pipeline` (Source → Deploy) chạy xanh; CodeDeploy group `smartedu-ec2-v2` deploy thành công trên instance mới `i-03e2f7f1d8f50921c`. Các hook `BeforeInstall`/`Install`/`AfterInstall`/`ApplicationStart`/`ValidateService` đã chạy; Docker image `smartedu:latest` được build trên EC2 và container `smartedu` được thay thành công.
+- Chuỗi nguyên nhân đã xác nhận và xử lý xong: CloudFront chưa xác minh → dùng HTTP; quota CodeBuild bằng 0 → bỏ stage Build; `ApplicationStop` fail do agent chưa cài → dùng group mới + userdata cài agent `latestv2`; userdata fail do xung đột `curl-minimal` → bỏ package `curl`.
+- Instance mới làm thay đổi public DNS/IP: URL cũ `ec2-54-252-178-236...` không còn dùng; phải lấy `SiteUrl`/`InstancePublicDns` mới trong tab **Outputs** của stack `smartedu-demo`.
+- Branch `aws-deploy` đã push đầy đủ: `git status` sạch, local và origin cùng `35d123f`; không còn commit nào chưa push.
+- Kiểm tra chưa có bằng chứng từ agent (không có AWS CLI/credentials): chưa tự gọi `SiteUrl/api/health`, chưa test đăng nhập Admin, persistence sau restart/redeploy và Budgets. Đây là việc người dùng cần làm tiếp theo theo `docs/AWS_DEPLOY_GUIDE.md` mục 4.4.
+- File đổi trong phiên này: `infra/cloudformation/smartedu.yaml`, `appspec.yml`, xóa `scripts/deploy/00-application-stop.sh`, `docs/AWS_DEPLOY_GUIDE.md`, `docs/AWS_MIGRATION.md`, `docs/IMPLEMENTATION_STATUS.md`, PROGRESS/TODO. Không đổi mã nguồn ứng dụng; không ghi secret vào repo.
+- Kiểm tra tĩnh đã chạy ở các commit cuối: parse YAML template/appspec qua, quét property CloudFormation (`cfn-props-ok`) qua, `bash -n scripts/deploy/*.sh` qua, `git diff --check` qua. Kiểm tra ứng dụng trước khi deploy: typecheck/lint/build exit 0, `npm test` 13/13 pass.
+- Bước tiếp theo: người dùng lấy URL mới từ Outputs → mở `/api/health` → đăng nhập Admin bằng tài khoản trong SSM → tạo thử lớp/sinh viên/điểm danh/mượn trả → restart container hoặc redeploy để kiểm tra persistence → kiểm tra Budgets `$1`/`$5` và chi phí public IPv4. Nếu health đỏ, lấy `sudo docker logs --tail 100 smartedu` qua SSM.
 
 ## Chạy local trên macOS — 20/11/2026
 
@@ -277,5 +288,6 @@ Nghiệp vụ demo chính đã có. Các phần kiểm thử chưa bao phủ h�
 | 25/11/2026 | A08 | Chuyển pipeline sang Source → CodeDeploy, EC2 tự build Docker image; thêm swap, sửa scripts/appspec/template; static check qua, chờ deploy thật |
 | 25/11/2026 | A09 | Deployment mới vẫn fail ApplicationStop do con trỏ deployment cũ; thêm group `smartedu-ec2-v2`, pipeline dùng group mới; static check qua |
 | 25/11/2026 | A10 | SSM xác nhận CodeDeploy agent chưa cài; thêm IAM policy cho agent, đổi userdata sang latestv2, ghi lệnh cài thủ công; static check qua |
+| 25/11/2026 | A11 | Update stack tạo instance mới, userdata cài agent thành công; Deploy xanh trên `smartedu-ec2-v2`; chờ người dùng verify health/login/persistence/budgets |
 
 

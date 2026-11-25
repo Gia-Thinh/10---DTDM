@@ -1,6 +1,6 @@
 # Công việc SmartEdu
 
-Cập nhật: 25/11/2026 — bổ sung A05/A06/A07/A08/A09/A10. Đọc [AGENTS.md](AGENTS.md) và [PROGRESS.md](PROGRESS.md) trước khi tiếp tục.
+Cập nhật: 25/11/2026 — bổ sung A05/A06/A07/A08/A09/A10/A11. Đọc [AGENTS.md](AGENTS.md) và [PROGRESS.md](PROGRESS.md) trước khi tiếp tục.
 
 ## Chạy local trên macOS — 20/11/2026
 
@@ -78,9 +78,9 @@ Cập nhật: 25/11/2026 — bổ sung A05/A06/A07/A08/A09/A10. Đọc [AGENTS.m
 - [x] Thêm swap 2 GiB trong userdata và hook `BeforeInstall`; thêm quyền S3 artifact cho CodeDeploy service role.
 - [x] Cập nhật `docs/AWS_DEPLOY_GUIDE.md`, `docs/AWS_MIGRATION.md`, `docs/IMPLEMENTATION_STATUS.md`.
 - [x] Kiểm tra YAML template/appspec, `cfn-props-ok`, `bash -n` script deploy, `git diff --check` qua.
-- [ ] Người dùng **Update stack** bằng template mới tại `ap-southeast-2`, push commit mới và bấm **Release change** (không Retry deployment cũ).
-- [ ] Theo dõi CodeDeploy: instance phải ở trạng thái healthy, build image trên EC2 thành công, container `smartedu` chạy và `/api/health` trả ok.
-- [ ] Kiểm tra đăng nhập Admin, persistence sau deploy/restart và Budgets.
+- [x] Người dùng **Update stack** bằng template mới tại `ap-southeast-2`, push commit mới và bấm **Release change** (không Retry deployment cũ). Xem A11.
+- [x] Theo dõi CodeDeploy: instance healthy, build image trên EC2 thành công, container `smartedu` chạy (health chi tiết chuyển sang A11).
+- [ ] Kiểm tra đăng nhập Admin, persistence sau deploy/restart và Budgets (chuyển sang A11).
 
 ## A09 — Reset ApplicationStop bằng deployment group mới — 25/11/2026
 
@@ -88,9 +88,9 @@ Cập nhật: 25/11/2026 — bổ sung A05/A06/A07/A08/A09/A10. Đọc [AGENTS.m
 - [x] Thêm `DeploymentGroupV2` (`smartedu-ec2-v2`) không có lịch sử; pipeline dùng group mới, giữ group cũ.
 - [x] Ghi chú dùng **SSM Session Manager** để vào EC2 vì port 22 chưa mở.
 - [x] Cập nhật docs/PROGRESS, kiểm tra YAML/resource-spec và `git diff --check`.
-- [ ] Push commit, **Update stack**, bấm **Release change**.
-- [ ] Xác nhận deployment mới bắt đầu từ `BeforeInstall`, không còn `ApplicationStop`.
-- [ ] Nếu `BeforeInstall`/`AfterInstall`/`ApplicationStart` lỗi: lấy log qua SSM Session Manager và sửa tiếp.
+- [x] Push commit, **Update stack**, bấm **Release change**. Xem A11.
+- [x] Xác nhận deployment mới không còn fail `ApplicationStop`; group `smartedu-ec2-v2` deploy thành công.
+- [x] Lỗi tiếp theo (`curl-minimal`, agent chưa cài) đã xử lý ở A10; không cần lấy log bổ sung.
 
 ## A10 — CodeDeploy agent chưa được cài — 25/11/2026
 
@@ -98,9 +98,20 @@ Cập nhật: 25/11/2026 — bổ sung A05/A06/A07/A08/A09/A10. Đọc [AGENTS.m
 - [x] Thêm managed policy `AmazonEC2RoleforAWSCodeDeploy` cho instance role.
 - [x] Đổi userdata sang installer `latestv2` (agent 2.x, không cần Ruby), bỏ gói `ruby` và `curl` (AL2023 có `curl-minimal` gây xung đột).
 - [x] Ghi lệnh cài agent thủ công bằng `AWS-RunShellScript` trong `docs/AWS_DEPLOY_GUIDE.md`.
-- [ ] Người dùng **Update stack** để cập nhật IAM policy.
-- [ ] Chạy Run Command cài Docker + CodeDeploy agent trên instance hiện tại; xác nhận `systemctl status codedeploy-agent` là running.
-- [ ] **Release change**, xác nhận deployment qua `BeforeInstall` và build image trên EC2.
+- [x] Người dùng **Update stack** để cập nhật IAM policy; EC2 được thay mới và userdata đã cài Docker + CodeDeploy agent `2.x`, không cần Run Command.
+- [x] **Release change** trên group `smartedu-ec2-v2`: deployment thành công, build Docker trên EC2, container chạy.
+
+## A11 — Deploy AWS thành công, chờ nghiệm thu — 25/11/2026
+
+- [x] Pipeline Source → Deploy xanh; CodeDeploy `smartedu-ec2-v2` deploy thành công trên instance `i-03e2f7f1d8f50921c`.
+- [x] Branch `aws-deploy` đã push; local và origin cùng commit `35d123f`, working tree sạch.
+- [ ] Lấy `SiteUrl` mới từ tab **Outputs** (instance mới nên DNS/IP đã đổi; URL cũ không dùng được).
+- [ ] Mở `SiteUrl/api/health` → phải trả `{"status":"ok","database":true}`.
+- [ ] Đăng nhập Admin bằng tài khoản đã tạo trong SSM `/smartedu/admin-email` và `/smartedu/admin-password`.
+- [ ] Tạo thử lớp, sinh viên, buổi điểm danh và lượt mượn/trả để kiểm tra ghi dữ liệu; xác nhận không có dữ liệu seed.
+- [ ] Restart container hoặc redeploy rồi kiểm tra dữ liệu vẫn còn (volume `/var/lib/smartedu`).
+- [ ] Kiểm tra Budgets `$1`/`$5` active và theo dõi chi phí public IPv4.
+- [ ] Nếu health/đăng nhập lỗi: lấy `sudo docker logs --tail 100 smartedu` qua SSM Run Command (`AWS-RunShellScript`).
 
 ## Đồng bộ GitHub
 
