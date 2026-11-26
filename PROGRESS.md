@@ -120,6 +120,17 @@ Cập nhật: 24/11/2026 — giờ Việt Nam.
 - Kiểm tra tĩnh đã chạy ở các commit cuối: parse YAML template/appspec qua, quét property CloudFormation (`cfn-props-ok`) qua, `bash -n scripts/deploy/*.sh` qua, `git diff --check` qua. Kiểm tra ứng dụng trước khi deploy: typecheck/lint/build exit 0, `npm test` 13/13 pass.
 - Bước tiếp theo: người dùng lấy URL mới từ Outputs → mở `/api/health` → đăng nhập Admin bằng tài khoản trong SSM → tạo thử lớp/sinh viên/điểm danh/mượn trả → restart container hoặc redeploy để kiểm tra persistence → kiểm tra Budgets `$1`/`$5` và chi phí public IPv4. Nếu health đỏ, lấy `sudo docker logs --tail 100 smartedu` qua SSM.
 
+## A12 — Viết lại README theo bản deploy thực tế và giao nghiệm thu — 26/11/2026
+
+- Yêu cầu: viết lại README trên GitHub cho khớp những gì đã làm để deploy được app, đồng thời giao 6 việc nghiệm thu còn lại cho các thành viên khác thực hiện.
+- README cũ (bản GitHub) mô tả kiến trúc serverless dự kiến: QR động, nhận diện khuôn mặt, RDS PostgreSQL, Cognito, SES, Lambda/API Gateway, phạt/đặt trước/xuất báo cáo — không có trong source. Đã thay toàn bộ bằng bản mô tả đúng: React 19/Vite/Express 5/SQLite, một EC2 `t3.micro` chạy Docker, EBS cho dữ liệu, CodePipeline Source → Deploy, CodeDeploy group `smartedu-ec2-v2`, SSM cho Admin, Budgets `$1`/`$5`, HTTP tạm thay CloudFront.
+- README mới gồm: bảng trạng thái, nghiệp vụ đã có, sơ đồ kiến trúc kèm luồng hook deploy, công nghệ thực tế, cấu trúc repo, chạy local, 9 bước triển khai AWS đã thực hiện, bảng lỗi thật đã gặp và cách sửa, chi phí ~$13.6/tháng, phần chưa làm, tài liệu liên quan.
+- Mục "Nhiệm vụ nghiệm thu" chia thành N1–N6, gán theo vai trò TV1–TV5, mỗi việc có cách làm, điều kiện đạt và bằng chứng cần lưu; kèm nguyên tắc cấm seed/xóa stack/stop instance, mẫu bảng ghi kết quả và lệnh đọc log qua SSM `AWS-RunShellScript`.
+- Đồng bộ tài liệu liên quan: `AGENTS.md` (bỏ quyết định giữ README GitHub, cập nhật phạm vi "đã deploy thử AWS"); `docs/IMPLEMENTATION_STATUS.md` (thêm mục triển khai AWS 25/11, bỏ dòng "chưa triển khai", sửa hàng IaC/monitoring, thêm hàng rollback); `LOCAL_SETUP.md` và `docs/DEMO_GUIDE.md` (bỏ câu "chưa triển khai AWS").
+- Kiểm tra đã chạy: script Python kiểm tra toàn bộ link tương đối trong README/LOCAL_SETUP/IMPLEMENTATION_STATUS/DEMO_GUIDE/AGENTS — không có link thiếu trong repo (3 link `../Readme/*` của AGENTS trỏ ra ngoài repo, có từ trước); số fence code trong README chẵn; `git diff --check` qua.
+- Chưa kiểm tra: render thực tế trên GitHub sau khi push và anchor của tiêu đề có emoji; nếu lệch, sửa link mục lục ở lần cập nhật sau.
+- Bước tiếp theo: push commit; giao TV1–TV5 chạy N1–N6; tổng hợp kết quả vào PROGRESS/TODO và cập nhật lại bảng trạng thái nghiệm thu trong README khi có bằng chứng.
+
 ## Chạy local trên macOS — 20/11/2026
 
 - Yêu cầu: người dùng cần bản Node global và chạy demo local trên máy macOS 12 (Intel) tại `/Users/congphan/Documents/DTDM/10---DTDM` — đây là vị trí source hiện tại trên máy này; bản Windows `C:\Mon_Hoc\DienToanDamMay\web\SmartEdu` trong các checkpoint cũ không còn dùng ở đây.
@@ -289,5 +300,6 @@ Nghiệp vụ demo chính đã có. Các phần kiểm thử chưa bao phủ h�
 | 25/11/2026 | A09 | Deployment mới vẫn fail ApplicationStop do con trỏ deployment cũ; thêm group `smartedu-ec2-v2`, pipeline dùng group mới; static check qua |
 | 25/11/2026 | A10 | SSM xác nhận CodeDeploy agent chưa cài; thêm IAM policy cho agent, đổi userdata sang latestv2, ghi lệnh cài thủ công; static check qua |
 | 25/11/2026 | A11 | Update stack tạo instance mới, userdata cài agent thành công; Deploy xanh trên `smartedu-ec2-v2`; chờ người dùng verify health/login/persistence/budgets |
+| 26/11/2026 | A12 | Viết lại README theo bản deploy thực tế, thêm nhiệm vụ nghiệm thu N1–N6 cho TV1–TV5; đồng bộ AGENTS/IMPLEMENTATION_STATUS/LOCAL_SETUP/DEMO_GUIDE; kiểm tra link và YAML/diff qua |
 
 

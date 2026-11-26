@@ -1,6 +1,6 @@
 # Công việc SmartEdu
 
-Cập nhật: 25/11/2026 — bổ sung A05/A06/A07/A08/A09/A10/A11. Đọc [AGENTS.md](AGENTS.md) và [PROGRESS.md](PROGRESS.md) trước khi tiếp tục.
+Cập nhật: 26/11/2026 — bổ sung A05–A12. Đọc [AGENTS.md](AGENTS.md) và [PROGRESS.md](PROGRESS.md) trước khi tiếp tục.
 
 ## Chạy local trên macOS — 20/11/2026
 
@@ -105,13 +105,19 @@ Cập nhật: 25/11/2026 — bổ sung A05/A06/A07/A08/A09/A10/A11. Đọc [AGEN
 
 - [x] Pipeline Source → Deploy xanh; CodeDeploy `smartedu-ec2-v2` deploy thành công trên instance `i-03e2f7f1d8f50921c`.
 - [x] Branch `aws-deploy` đã push; local và origin cùng commit `35d123f`, working tree sạch.
-- [ ] Lấy `SiteUrl` mới từ tab **Outputs** (instance mới nên DNS/IP đã đổi; URL cũ không dùng được).
-- [ ] Mở `SiteUrl/api/health` → phải trả `{"status":"ok","database":true}`.
-- [ ] Đăng nhập Admin bằng tài khoản đã tạo trong SSM `/smartedu/admin-email` và `/smartedu/admin-password`.
-- [ ] Tạo thử lớp, sinh viên, buổi điểm danh và lượt mượn/trả để kiểm tra ghi dữ liệu; xác nhận không có dữ liệu seed.
-- [ ] Restart container hoặc redeploy rồi kiểm tra dữ liệu vẫn còn (volume `/var/lib/smartedu`).
-- [ ] Kiểm tra Budgets `$1`/`$5` active và theo dõi chi phí public IPv4.
-- [ ] Nếu health/đăng nhập lỗi: lấy `sudo docker logs --tail 100 smartedu` qua SSM Run Command (`AWS-RunShellScript`).
+- [ ] Sáu việc nghiệm thu còn lại đã được chuyển thành N1–N6 trong README mục "Nhiệm vụ nghiệm thu" và giao cho TV1–TV5; theo dõi kết quả ở A12.
+
+## A12 — Viết lại README và giao nghiệm thu — 26/11/2026
+
+- [x] Thay README serverless cũ bằng bản mô tả đúng bản deploy AWS single-instance (EC2 + Docker + SQLite).
+- [x] Thêm bảng trạng thái, kiến trúc, luồng hook CodeDeploy, công nghệ thực tế, chi phí, phần chưa làm.
+- [x] Thêm mục "Nhiệm vụ nghiệm thu" N1–N6 kèm người phụ trách, cách làm, điều kiện đạt, bằng chứng, mẫu bảng kết quả và lệnh đọc log qua SSM.
+- [x] Đồng bộ AGENTS, IMPLEMENTATION_STATUS, LOCAL_SETUP, DEMO_GUIDE với trạng thái đã deploy.
+- [x] Kiểm tra link tương đối, fence code, `git diff --check` qua.
+- [ ] Push commit README + tài liệu lên `aws-deploy`.
+- [ ] Chuyển nhiệm vụ N1–N6 cho TV1–TV5; nhận bằng chứng và cập nhật bảng kết quả.
+- [ ] Nếu N1–N6 đạt: cập nhật PROGRESS/TODO và bảng trạng thái trong README thành "đã nghiệm thu".
+- [ ] Nếu có việc không đạt: mở mục lỗi mới trong PROGRESS, sửa nguyên nhân gốc rồi cho chạy lại đúng việc đó.
 
 ## Đồng bộ GitHub
 

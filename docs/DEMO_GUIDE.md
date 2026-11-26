@@ -42,6 +42,6 @@ Minh Anh đã điểm danh buổi seed CNTT01/Buổi 03 khi QA, vì vậy ưu ti
 
 ## 5. Giải thích hướng cloud
 
-Dùng `docs/SCHEMA.md` để giới thiệu quan hệ dữ liệu và constraints. Dùng `docs/AWS_MIGRATION.md` để trình bày phần tách API/services/database/storage, cấu hình môi trường và lộ trình AWS. Nêu rõ chưa triển khai AWS, chưa tích hợp Cognito/S3/RDS; đây là phiên bản local đã chạy và kiểm tra.
+Dùng `docs/SCHEMA.md` để giới thiệu quan hệ dữ liệu và constraints. Dùng `docs/AWS_MIGRATION.md` để trình bày phần tách API/services/database/storage, cấu hình môi trường và lộ trình AWS. Bản demo đã deploy trên AWS single-instance (EC2 + Docker + SQLite), nhưng chưa tích hợp Cognito/S3/RDS; đây là kịch bản cho phiên bản local đã chạy và kiểm tra.
 
 Khi kết thúc, liệt kê phần hoãn từ `docs/IMPLEMENTATION_STATUS.md`. Không mô tả email, cloud hoặc mobile như chức năng đã có.

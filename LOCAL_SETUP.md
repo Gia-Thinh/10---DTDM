@@ -1,6 +1,6 @@
 # SmartEdu
 
-Website demo quản lý thư viện và điểm danh lớp học, giao diện tiếng Việt theo 13 ảnh desktop. Frontend, API và SQLite chạy hoàn toàn local. Source mới trong thư mục này; chưa triển khai AWS.
+Website demo quản lý thư viện và điểm danh lớp học, giao diện tiếng Việt theo 13 ảnh desktop. Frontend, API và SQLite chạy local; bản demo cũng đã deploy trên AWS single-instance (xem README). Source mới trong thư mục này; hướng dẫn dưới đây dành cho máy local.
 
 ## Chạy nhanh trên Windows
 
@@ -43,7 +43,7 @@ Các tài khoản này chỉ dành cho dữ liệu demo local. Sinh viên có th
 
 Xóa sẽ gỡ khỏi danh sách quản lý/thư viện, giữ nguyên lịch sử mượn/trả và điểm danh. Người dùng bị xóa không thể đăng nhập và được gỡ khỏi phân lớp hiện tại; danh sách tham dự các buổi đã mở không bị đổi. Email/MSSV/mã sách vẫn được giữ để bảo toàn lịch sử, chưa có giao diện khôi phục hoặc tái sử dụng các mã này. Thay đổi được áp dụng bằng migration `002_archive_users_books.sql`, không cần reset database.
 
-Phần hoãn và giới hạn được liệt kê tại [IMPLEMENTATION_STATUS](docs/IMPLEMENTATION_STATUS.md). Quên mật khẩu, email, thông báo, mobile và dịch vụ AWS chưa triển khai.
+Phần hoãn và giới hạn được liệt kê tại [IMPLEMENTATION_STATUS](docs/IMPLEMENTATION_STATUS.md). Quên mật khẩu, email, thông báo và mobile chưa triển khai; bản AWS dùng EC2 + SQLite, chưa tích hợp Cognito/S3/RDS.
 
 ## Cấu hình
 
