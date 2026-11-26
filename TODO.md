@@ -1,6 +1,123 @@
 # Công việc SmartEdu
 
-Cập nhật: 19/11/2026. Đọc [AGENTS.md](AGENTS.md) và [PROGRESS.md](PROGRESS.md) trước khi tiếp tục.
+Cập nhật: 26/11/2026 — bổ sung A05–A12. Đọc [AGENTS.md](AGENTS.md) và [PROGRESS.md](PROGRESS.md) trước khi tiếp tục.
+
+## Chạy local trên macOS — 20/11/2026
+
+- [x] R04 — Cài Node global 24.22.1 từ tarball chính thức (đã kiểm tra SHA-256), symlink vào /usr/local/bin; `brew install node` đã hủy vì macOS 12 build từ source. `npm install`, `npm run setup` và `npm run dev` chạy thành công; health ok, web HTTP 200. Server detached, chi tiết PID/log và cách restart trong PROGRESS.md. Không đổi mã nguồn.
+
+## A01 — Chuẩn bị AWS trên branch `aws-deploy` — 20/11/2026
+
+- [x] Tạo branch `aws-deploy` từ `main`; giữ các sửa tiến độ của phiên local, chưa đẩy branch lên GitHub.
+- [x] Chốt phương án Free plan + credit, Docker trên EC2 t3.micro, CloudFront HTTPS, CodePipeline/CodeBuild/CodeDeploy, Budgets/SNS; không ECS/Fargate/ALB/RDS. Quyết định ban đầu ECR Public/`us-east-1` đã bị A02 thay thế.
+- [x] Thêm `Dockerfile`, `.dockerignore`, `buildspec.yml`, `appspec.yml`, `scripts/deploy/*.sh`, `infra/cloudformation/smartedu.yaml`, `db/admin.ts` và `docs/AWS_DEPLOY_GUIDE.md`; cập nhật `docs/AWS_MIGRATION.md`, `docs/IMPLEMENTATION_STATUS.md`, `package.json`. Nội dung registry/region đã được A02 sửa.
+- [x] Validate cục bộ lần đầu: parse YAML, typecheck, lint, 13/13 test, build đều qua; không có Docker/AWS CLI nên chưa build image hay validate/deploy stack. Đã commit trên `aws-deploy`, chưa push.
+
+## A02 — Sửa deploy cho Free plan Sydney — 24/11/2026
+
+- [x] Đổi `infra/cloudformation/smartedu.yaml` sang `AWS::ECR::Repository`, IAM managed policy ECR private, biến `ECR_REGION` từ `AWS::Region` và output `ImageRepositoryUri`.
+- [x] Đổi `buildspec.yml` và `scripts/deploy/02-after-install.sh` sang ECR private; thêm `source /opt/smartedu/deploy.env` trong `03-application-start.sh` để hook có `AWS_REGION`.
+- [x] Cập nhật `docs/AWS_DEPLOY_GUIDE.md`, `docs/AWS_MIGRATION.md`, `docs/IMPLEMENTATION_STATUS.md` cho region `ap-southeast-2` và ECR private.
+- [x] Kiểm tra: YAML/shell/`git diff --check`/typecheck/lint/build qua; `npm test` 13/13. Chưa có Docker/AWS CLI nên chưa build image hay `validate-template`.
+- [ ] Upload template mới trong CloudFormation Console tại `ap-southeast-2` và tạo stack (chưa deploy).
+- [ ] Push `aws-deploy` lên GitHub khi người dùng duyệt (hiện vẫn chưa push).
+- [ ] Tạo/xác nhận GitHub connection ở `ap-southeast-2` và lấy ARN; cài AWS CLI/config credentials nếu dùng CLI.
+- [ ] Tạo SSM `/smartedu/admin-email` (String) và `/smartedu/admin-password` (SecureString) ở `ap-southeast-2`; không lưu giá trị vào repo.
+- [ ] Chạy pipeline, xác nhận SNS email, lấy `SiteUrl`; nghiệm thu `/api/health`, login Admin, thao tác mẫu, dữ liệu sau restart/redeploy, Budgets active và hóa đơn public IPv4.
+- [ ] Sau nghiệm thu: merge `aws-deploy` vào `main` hoặc giữ riêng; cập nhật trạng thái deploy thực tế trong PROGRESS/docs.
+
+## A03 — Sửa ARN service role CodeDeploy — 24/11/2026
+
+- [x] Đổi ARN trong template thành `arn:aws:iam::aws:policy/service-role/AWSCodeDeployRole`.
+- [x] Thêm hướng dẫn trong `docs/AWS_DEPLOY_GUIDE.md`: stack rollback phải xóa rồi tạo lại; upload template mới.
+- [x] Kiểm tra YAML/grep/`git diff --check` qua; không đổi mã ứng dụng nên không chạy lại test/build.
+- [ ] Người dùng: đợi rollback xong, xóa stack `smartedu-demo` đang `ROLLBACK_COMPLETE`, rồi tạo stack lại ở `ap-southeast-2` với template mới.
+- [ ] Tiếp tục nghiệm thu các bước A02 sau khi stack tạo thành công.
+
+## A04 — Sửa cấu trúc AWS Budgets — 24/11/2026
+
+- [x] Chuyển `Amount` trong hai budget vào `BudgetLimit` kèm `Unit: USD` theo resource spec chính thức.
+- [x] Quét toàn template theo CloudFormation Resource Specification: tên property/property bắt buộc/`AllowedValues` đều hợp lệ (`cfn-props-ok`); chỉ là static check, chưa validate-template AWS.
+- [x] Thêm mục xử lý lỗi Budget vào `docs/AWS_DEPLOY_GUIDE.md` và ghi checkpoint PROGRESS.
+- [ ] Người dùng xóa stack đã rollback, upload template mới tại `ap-southeast-2`, tạo lại stack.
+- [ ] Tiếp tục nghiệm thu A02 sau khi stack tạo thành công.
+
+## A05 — Đổi CodeBuild image — 25/11/2026
+
+- [x] Đổi `Image` của CodeBuild project từ `amazonlinux2023-x86_64-standard:5.0` sang `aws/codebuild/standard:7.0` (Ubuntu 22.04, Node 24).
+- [x] Cập nhật ghi chú Node 24 trong `buildspec.yml` và mục xử lý lỗi image trong `docs/AWS_DEPLOY_GUIDE.md`.
+- [x] Kiểm tra YAML/resource-spec property (`cfn-props-ok`), grep image mới, `git diff --check` qua; chưa deploy thật.
+- [ ] Người dùng xóa stack rollback, upload template mới tại `ap-southeast-2`, tạo lại stack.
+- [ ] Sau khi CodeBuild project tạo được: chạy pipeline, kiểm tra `npm ci`/test/build, push ECR private và deploy CodeDeploy.
+
+## A06 — CloudFront verification và chế độ HTTP tạm — 25/11/2026
+
+- [x] Thêm parameter `EnableCloudFront` (mặc định `false`) và condition để bỏ qua `AWS::CloudFront::Distribution` khi tài khoản chưa được xác minh.
+- [x] `AppOriginParameter`/output `SiteUrl` tự chọn HTTPS CloudFront hoặc HTTP EC2 public DNS; script deploy đặt `COOKIE_SECURE` theo origin.
+- [x] Cập nhật `docs/AWS_DEPLOY_GUIDE.md`: phân biệt lỗi xác minh CloudFront với xác nhận SNS, thêm `EnableCloudFront` vào lệnh deploy.
+- [x] Kiểm tra YAML/resource-spec property (`cfn-props-ok`), `bash -n` script deploy, `git diff --check` qua.
+- [ ] Người dùng xóa stack rollback, tạo lại với `EnableCloudFront=false`, rồi push `aws-deploy`.
+- [ ] Mở AWS Support case xin xác minh CloudFront (kèm nguyên văn lỗi và Request ID); sau khi được xác minh, update stack với `EnableCloudFront=true` để bật HTTPS.
+- [ ] Kiểm tra `SiteUrl/api/health`, đăng nhập Admin, persistence và Budgets ở chế độ HTTP tạm.
+
+## A07 — CodeBuild quota tài khoản bằng 0 — 25/11/2026
+
+- [x] Xác định Build fail do `AccountLimitExceededException: Cannot have more than 0 builds in queue`, không phải lỗi template/mã nguồn.
+- [x] Chạy lại local: typecheck, lint, 13/13 test, build, `npm ci --dry-run` đều qua.
+- [x] Ghi mục xử lý quota trong `docs/AWS_DEPLOY_GUIDE.md` và checkpoint PROGRESS.
+- [ ] Người dùng kiểm tra **Service Quotas → CodeBuild** và mở AWS Support case xin bật CodeBuild/tăng quota builds-in-queue lên 1 tại `ap-southeast-2`.
+- [ ] Sau khi AWS duyệt: bấm **Release change**, chờ Build và Deploy xanh.
+- [x] Nếu AWS không bật CodeBuild: chuyển pipeline sang build Docker trực tiếp trên EC2 qua CodeDeploy (không dùng CodeBuild) — đã làm ở A08.
+
+## A08 — Build Docker trên EC2 qua CodeDeploy — 25/11/2026
+
+- [x] Bỏ stage Build khỏi pipeline; Deploy nhận trực tiếp `SourceArtifact`.
+- [x] `appspec.yml` copy source vào `/opt/smartedu/app`, tăng timeout build lên 3600 giây.
+- [x] Bỏ hook `ApplicationStop` (nguyên nhân deployment đầu tiên fail sau 0 giây); container cũ được thay trong `ApplicationStart`.
+- [x] Script deploy bỏ ECR login/pull, build `smartedu:latest` trên EC2, thay container sau khi build xong, chờ health trước khi tạo Admin.
+- [x] Thêm swap 2 GiB trong userdata và hook `BeforeInstall`; thêm quyền S3 artifact cho CodeDeploy service role.
+- [x] Cập nhật `docs/AWS_DEPLOY_GUIDE.md`, `docs/AWS_MIGRATION.md`, `docs/IMPLEMENTATION_STATUS.md`.
+- [x] Kiểm tra YAML template/appspec, `cfn-props-ok`, `bash -n` script deploy, `git diff --check` qua.
+- [x] Người dùng **Update stack** bằng template mới tại `ap-southeast-2`, push commit mới và bấm **Release change** (không Retry deployment cũ). Xem A11.
+- [x] Theo dõi CodeDeploy: instance healthy, build image trên EC2 thành công, container `smartedu` chạy (health chi tiết chuyển sang A11).
+- [ ] Kiểm tra đăng nhập Admin, persistence sau deploy/restart và Budgets (chuyển sang A11).
+
+## A09 — Reset ApplicationStop bằng deployment group mới — 25/11/2026
+
+- [x] Xác nhận artifact mới trên GitHub không còn hook `ApplicationStop` nhưng deployment vẫn fail tại hook cũ.
+- [x] Thêm `DeploymentGroupV2` (`smartedu-ec2-v2`) không có lịch sử; pipeline dùng group mới, giữ group cũ.
+- [x] Ghi chú dùng **SSM Session Manager** để vào EC2 vì port 22 chưa mở.
+- [x] Cập nhật docs/PROGRESS, kiểm tra YAML/resource-spec và `git diff --check`.
+- [x] Push commit, **Update stack**, bấm **Release change**. Xem A11.
+- [x] Xác nhận deployment mới không còn fail `ApplicationStop`; group `smartedu-ec2-v2` deploy thành công.
+- [x] Lỗi tiếp theo (`curl-minimal`, agent chưa cài) đã xử lý ở A10; không cần lấy log bổ sung.
+
+## A10 — CodeDeploy agent chưa được cài — 25/11/2026
+
+- [x] Xác nhận qua SSM Run Command: không có `/opt/codedeploy-agent` và log agent trên EC2.
+- [x] Thêm managed policy `AmazonEC2RoleforAWSCodeDeploy` cho instance role.
+- [x] Đổi userdata sang installer `latestv2` (agent 2.x, không cần Ruby), bỏ gói `ruby` và `curl` (AL2023 có `curl-minimal` gây xung đột).
+- [x] Ghi lệnh cài agent thủ công bằng `AWS-RunShellScript` trong `docs/AWS_DEPLOY_GUIDE.md`.
+- [x] Người dùng **Update stack** để cập nhật IAM policy; EC2 được thay mới và userdata đã cài Docker + CodeDeploy agent `2.x`, không cần Run Command.
+- [x] **Release change** trên group `smartedu-ec2-v2`: deployment thành công, build Docker trên EC2, container chạy.
+
+## A11 — Deploy AWS thành công, chờ nghiệm thu — 25/11/2026
+
+- [x] Pipeline Source → Deploy xanh; CodeDeploy `smartedu-ec2-v2` deploy thành công trên instance `i-03e2f7f1d8f50921c`.
+- [x] Branch `aws-deploy` đã push; local và origin cùng commit `35d123f`, working tree sạch.
+- [ ] Sáu việc nghiệm thu còn lại đã được chuyển thành N1–N6 trong README mục "Nhiệm vụ nghiệm thu" và giao cho TV1–TV5; theo dõi kết quả ở A12.
+
+## A12 — Viết lại README và giao nghiệm thu — 26/11/2026
+
+- [x] Thay README serverless cũ bằng bản mô tả đúng bản deploy AWS single-instance (EC2 + Docker + SQLite).
+- [x] Thêm bảng trạng thái, kiến trúc, luồng hook CodeDeploy, công nghệ thực tế, chi phí, phần chưa làm.
+- [x] Thêm mục "Nhiệm vụ nghiệm thu" N1–N6 kèm người phụ trách, cách làm, điều kiện đạt, bằng chứng, mẫu bảng kết quả và lệnh đọc log qua SSM.
+- [x] Đồng bộ AGENTS, IMPLEMENTATION_STATUS, LOCAL_SETUP, DEMO_GUIDE với trạng thái đã deploy.
+- [x] Kiểm tra link tương đối, fence code, `git diff --check` qua.
+- [ ] Push commit README + tài liệu lên `aws-deploy`.
+- [ ] Chuyển nhiệm vụ N1–N6 cho TV1–TV5; nhận bằng chứng và cập nhật bảng kết quả.
+- [ ] Nếu N1–N6 đạt: cập nhật PROGRESS/TODO và bảng trạng thái trong README thành "đã nghiệm thu".
+- [ ] Nếu có việc không đạt: mở mục lỗi mới trong PROGRESS, sửa nguyên nhân gốc rồi cho chạy lại đúng việc đó.
 
 ## Đồng bộ GitHub
 
@@ -43,9 +160,9 @@ Các mục này là danh sách để tham khảo khi mở rộng, không phải 
 - [ ] B02 — Xác minh email, gửi email và hộp thư kiểm thử.
 - [ ] B03 — Thông báo và chức năng chuông.
 - [ ] B04 — Giao diện mobile/tablet.
-- [ ] B05 — Triển khai AWS thực tế, database cloud và migrate dữ liệu.
+- [ ] B05 — Triển khai AWS thực tế, database cloud và migrate dữ liệu. Đã chuẩn bị IaC/pipeline ở A01 nhưng chưa bật tài nguyên; RDS/migrate dữ liệu vẫn chưa làm.
 - [ ] B06 — Tích hợp Cognito và S3 thực tế.
-- [ ] B07 — IaC, CI/CD và giám sát production.
+- [ ] B07 — IaC, CI/CD và giám sát production. A01 đã có template/pipeline mức demo; monitoring production, rollback và báo cáo chi phí thực tế vẫn chưa có.
 - [ ] B08 — Đặt trước sách, tiền phạt, AI, xuất báo cáo, đăng nhập mạng xã hội; cần chốt nghiệp vụ trước.
 
 ## Quy tắc cập nhật

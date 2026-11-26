@@ -1,0 +1,27 @@
+version: 0.0
+os: linux
+files:
+  # The whole repository is copied to the instance because the Docker image is
+  # now built on the EC2 host instead of CodeBuild.
+  - source: /
+    destination: /opt/smartedu/app
+hooks:
+  # No ApplicationStop hook: the old container keeps serving until the new
+  # image is built, and 03-application-start.sh replaces it atomically.
+  BeforeInstall:
+    - location: scripts/deploy/01-before-install.sh
+      timeout: 60
+      runas: root
+  AfterInstall:
+    - location: scripts/deploy/02-after-install.sh
+      # Building the image on a t3.micro can take several minutes.
+      timeout: 3600
+      runas: root
+  ApplicationStart:
+    - location: scripts/deploy/03-application-start.sh
+      timeout: 180
+      runas: root
+  ValidateService:
+    - location: scripts/deploy/04-validate-service.sh
+      timeout: 180
+      runas: root

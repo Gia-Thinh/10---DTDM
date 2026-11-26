@@ -10,6 +10,7 @@
     "setup": "npm run db:migrate && npm run db:seed",
     "db:migrate": "tsx db/cli.ts migrate",
     "db:seed": "tsx db/cli.ts seed",
+    "admin:create": "tsx db/admin.ts",
     "dev": "node scripts/dev.mjs",
     "dev:api": "tsx watch apps/api/server.ts",
     "dev:web": "vite --host 127.0.0.1",

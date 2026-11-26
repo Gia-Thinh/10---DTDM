@@ -2,7 +2,7 @@
 
 ## Phạm vi và nguồn yêu cầu
 
-- Quyết định GitHub ngày 15/11/2026: giữ README.md từ GitHub, hướng dẫn chạy local và tài khoản demo nằm tại [LOCAL_SETUP.md](LOCAL_SETUP.md). README.md mô tả định hướng cloud; đối chiếu PROGRESS và docs/IMPLEMENTATION_STATUS.md để biết chức năng thực tế.
+- Quyết định ngày 26/11/2026 (thay quyết định giữ README GitHub ngày 15/11/2026): README.md đã được viết lại để mô tả đúng bản demo local + AWS single-instance đã deploy, kèm nhiệm vụ nghiệm thu giao cho thành viên. README không còn mô tả kiến trúc serverless/QR/khuôn mặt dự kiến. Hướng dẫn chạy local và tài khoản demo vẫn nằm tại [LOCAL_SETUP.md](LOCAL_SETUP.md); đối chiếu PROGRESS và docs/IMPLEMENTATION_STATUS.md để biết chức năng thực tế.
 - Thư mục dự án: `C:\Mon_Hoc\DienToanDamMay\web\SmartEdu`. Tạo mới dự án tại đây; không clone repository tham khảo cũ để tiếp tục phát triển.
 - Prompt triển khai chính thức: [SmartEdu_Prompt_Codex.md](../Readme/SmartEdu_Prompt_Codex.md).
 - Nghiệp vụ chi tiết: [SmartEdu_Codex_Handoff.md](../Readme/SmartEdu_Codex_Handoff.md).
@@ -27,7 +27,7 @@ PROGRESS lưu trạng thái và bằng chứng; TODO lưu công việc và thứ
 ## Mục tiêu và phạm vi đã chốt
 
 - Website demo desktop để kiểm tra nghiệp vụ và trình bày đồ án ứng dụng cloud. Frontend, backend và database chạy local; agent tự tạo database và dữ liệu mẫu.
-- Tổ chức code thuận tiện chuyển lên AWS sau này. Hiện chưa triển khai cloud, chưa cần tài khoản AWS hoặc dịch vụ bên ngoài để chạy demo.
+- Tổ chức code thuận tiện chuyển lên AWS sau này. Demo đã chạy local và đã deploy thử trên AWS bằng EC2 + Docker + SQLite; chưa dùng managed service (RDS/Cognito/S3) và không bắt buộc tài khoản AWS để chạy demo local.
 - Bám sát đủ 13 ảnh desktop, tham chiếu 1440 × 1024; không cần thiết kế hoặc nghiệm thu mobile/tablet.
 - Giao diện và thông báo lỗi bằng tiếng Việt có dấu. Tên biến, mã nguồn và chú thích bằng tiếng Anh.
 - Hai khu vực: Admin và Sinh viên. Giữ đúng tên, thứ tự sidebar và các luồng đã chốt.
@@ -85,6 +85,6 @@ Liệt kê cụ thể từng phần hoãn hoặc còn dở trong PROGRESS và t�
 ## Bàn giao khi triển khai xong
 
 - Source chạy được, database local, migrations/seed và mô tả schema.
-- LOCAL_SETUP.md với điều kiện môi trường, lệnh setup/migrate/seed/build/start thực tế, URL/port và hướng dẫn tài khoản demo local; giữ nguyên README.md của GitHub theo yêu cầu người dùng.
+- LOCAL_SETUP.md với điều kiện môi trường, lệnh setup/migrate/seed/build/start thực tế, URL/port và hướng dẫn tài khoản demo local; README.md mô tả đúng bản demo đã deploy và danh sách nhiệm vụ nghiệm thu cho thành viên.
 - `.env.example`, `docs/DEMO_GUIDE.md`, `docs/AWS_MIGRATION.md`, `docs/IMPLEMENTATION_STATUS.md`.
 - Kết quả kiểm tra có bằng chứng, phần còn thiếu và checkpoint tiếp tục trong PROGRESS/TODO. Hoàn thành demo local không đồng nghĩa đã kiểm thử hoặc triển khai lên AWS.

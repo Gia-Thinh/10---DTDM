@@ -1,0 +1,42 @@
+version: 0.2
+
+# Legacy CodeBuild buildspec. The current pipeline builds the Docker image on
+# the EC2 instance through CodeDeploy because new Free-plan accounts can have
+# an account-level CodeBuild quota of zero. Kept for a future switch back.
+#
+# ECR_REPOSITORY and ECR_REGION are supplied by the CodeBuild project
+# (CloudFormation parameters). The account's private registry stays in the
+# project region because the AWS Free plan is limited to one region.
+phases:
+  install:
+    commands:
+      # The CodeBuild standard:7.0 (Ubuntu 22.04) image ships Node 24 by default.
+      # Fail early if a future image changes the default, because node:sqlite needs Node >= 24.
+      - node -v
+      - npm -v
+      - node -e "if (parseInt(process.versions.node, 10) < 24) { console.error('Node 24 or newer is required'); process.exit(1); }"
+  pre_build:
+    commands:
+      - npm ci
+      - npm run typecheck
+      - npm run lint
+      - npm test
+  build:
+    commands:
+      - npm run build
+      - AWS_ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+      - ECR_REGISTRY="$AWS_ACCOUNT_ID.dkr.ecr.$ECR_REGION.amazonaws.com"
+      - aws ecr get-login-password --region "$ECR_REGION" | docker login --username AWS --password-stdin "$ECR_REGISTRY"
+      - IMAGE_URI=$(aws ecr describe-repositories --region "$ECR_REGION" --repository-names "$ECR_REPOSITORY" --query 'repositories[0].repositoryUri' --output text)
+      - echo "Building $IMAGE_URI:latest"
+      - docker build -t "$IMAGE_URI:latest" .
+      - docker push "$IMAGE_URI:latest"
+  post_build:
+    commands:
+      - echo "IMAGE_URI=$IMAGE_URI" > image-uri.env
+
+artifacts:
+  files:
+    - appspec.yml
+    - image-uri.env
+    - scripts/deploy/**/*

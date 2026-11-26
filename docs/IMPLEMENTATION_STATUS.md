@@ -1,6 +1,15 @@
 # Trạng thái triển khai SmartEdu
 
-Ngày kiểm tra: 15/11/2026. Bản demo local đã có source, database và kiểm tra thực tế. Chưa triển khai hoặc kiểm thử trên AWS.
+Ngày kiểm tra: 15/11/2026 (demo local); cập nhật 25–26/11/2026 cho phần AWS. Bản demo local đã có source, database và kiểm tra thực tế. Bản AWS đã **deploy thành công** bằng pipeline Source → Deploy trên một EC2 `t3.micro` (xem mục dưới).
+
+## Triển khai AWS — 25/11/2026
+
+- Stack `smartedu-demo` ở `ap-southeast-2`: CodePipeline `smartedu-pipeline` (Source → Deploy), CodeDeploy application `smartedu-app`, group `smartedu-ec2-v2`.
+- Instance AL2023 chạy Docker, build image ngay trên máy; container `smartedu` phục vụ cổng 80 → 3001; SQLite và uploads nằm trên volume EBS mount tại `/var/lib/smartedu`.
+- Admin production tạo từ SSM `/smartedu/admin-email` và `/smartedu/admin-password`; **không chạy seed demo** trên AWS.
+- Đang chạy **HTTP** trên public DNS vì tài khoản chưa được CloudFront xác minh (`EnableCloudFront=false`).
+- Bằng chứng hiện có: pipeline và CodeDeploy báo xanh theo Console; userdata tạo instance mới cài được Docker + CodeDeploy agent 2.x.
+- **Chưa có bằng chứng do phiên này thực hiện** cho `/api/health`, đăng nhập Admin, persistence sau redeploy và Budgets vì môi trường agent không có AWS CLI/credentials. Các việc này nằm trong checklist nghiệm thu ở README mục "Nhiệm vụ nghiệm thu".
 
 Kiểm tra bổ sung 19/11/2026: database còn nguyên và integrity ok; ban đầu cả frontend/API đều chưa chạy. Đã khởi động lại, health HTTP 200, đăng nhập Admin và dashboard hiển thị dữ liệu; chạy lại 7/7 test API qua. Ảnh lỗi đăng nhập sau đó cho thấy email khác tài khoản seed, đã hướng dẫn thông tin đúng tại README. Thêm START_SMARTEDU.cmd; server hiện được giữ chạy để người dùng kiểm tra, thay cho trạng thái đã dừng của phiên bàn giao 15/11.
 
@@ -62,11 +71,12 @@ Các mục sau chưa có implementation. Không có file/API chức năng để 
 | Xác minh/gửi email và hộp thư test | Không muốn phụ thuộc email | Module email mới, auth/config | Chọn provider, template, retries, verification; kiểm tra thư thật và luồng lỗi trước khi báo đã gửi |
 | Thông báo/chuông | Ưu tiên nghiệp vụ chính | Schema/API thông báo mới, topbar main.tsx | Định nghĩa sự kiện, read/unread, quyền và UI; kiểm tra người nhận đúng |
 | Mobile/tablet | Chỉ yêu cầu desktop | apps/web/styles.css, layout/pages | Breakpoints/menu/table/form; kiểm tra nhiều kích thước và thao tác cảm ứng |
-| Triển khai AWS | Giai đoạn local | docs/AWS_MIGRATION.md | Chọn hosting/domain/HTTPS/network/volume, đóng gói và kiểm tra deployment thực tế |
-| RDS PostgreSQL | SQLite giúp chạy ngay local | database.ts, services.ts, migrations | Driver/pool async, sửa SQL/transaction/migrations, migrate dữ liệu và integration test PostgreSQL |
-| Cognito | Chưa yêu cầu auth cloud | app.ts/domain.ts và provider mới | Token verification, ánh xạ profile/role, migration tài khoản, kiểm thử phân quyền |
-| S3 thực tế | Đang lưu file local | storage.ts, upload routes, URL ảnh | Storage async, quyền/URL, chuyển ảnh cũ; kiểm thử upload/đọc ảnh sau deploy |
-| IaC, CI/CD và monitoring production | Chưa thuộc giai đoạn hiện tại | Hạ tầng/workflow mới | Pipeline, quản lý secrets, log/metrics/alerts và rollback; kiểm tra trên môi trường chọn |
+| RDS PostgreSQL | SQLite giúp chạy ngay local; bản AWS vẫn dùng SQLite trên EBS | database.ts, services.ts, migrations | Driver/pool async, sửa SQL/transaction/migrations, migrate dữ liệu và integration test PostgreSQL |
+| Cognito | Chưa yêu cầu auth cloud; session tự quản lý trong database | app.ts/domain.ts và provider mới | Token verification, ánh xạ profile/role, migration tài khoản, kiểm thử phân quyền |
+| S3 thực tế | File vẫn lưu trên volume EBS của EC2 | storage.ts, upload routes, URL ảnh | Storage async, quyền/URL, chuyển ảnh cũ; kiểm thử upload/đọc ảnh sau deploy |
+| Rollback và deploy nâng cao | Chưa cấu hình tự động rollback theo alarm | CodeDeploy deployment config, CloudWatch | Thêm alarm, deployment config có rollback và bài kiểm tra khi image mới lỗi |
+| IaC/CI-CD demo | Đã deploy thật bằng Source → CodeDeploy, EC2 tự build Docker image (không dùng CodeBuild hay ECR); chi phí ~$13.6/tháng | `infra/cloudformation`, `appspec.yml`, `scripts/deploy` | Giữ pipeline hiện tại; nếu bật lại CodeBuild/ECR phải mở quota và kiểm tra lại hooks/health |
+| Monitoring production | Chưa thuộc giai đoạn demo | CloudWatch/SNS mới | Log/metric/alarm tập trung; AWS Budgets/SNS đã có trong template nhưng chưa xác nhận hoạt động (nằm trong checklist nghiệm thu README) |
 | Backup/restore tự động | Demo đang sao lưu thủ công | Database/storage tooling mới | Lịch sao lưu và bài kiểm tra phục hồi; hướng dẫn thủ công hiện ở LOCAL_SETUP.md |
 | Đặt trước/tiền phạt/AI/xuất báo cáo/đăng nhập xã hội | Ngoài phạm vi đã chốt | Chưa có module | Chốt nghiệp vụ và nguồn dữ liệu trước khi thiết kế/code/test |
 
