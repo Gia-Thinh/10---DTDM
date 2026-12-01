@@ -33,7 +33,7 @@ Website demo desktop (1440 × 1024) cho hai khu vực **Admin** và **Sinh viên
 | HTTPS (CloudFront) | ⛔ Chưa bật | Tài khoản chưa được AWS xác minh cho CloudFront; đang chạy HTTP |
 | Dữ liệu | ✅ SQLite trên EBS | Volume `/var/lib/smartedu`, **không** chạy seed demo ở production |
 | Admin production | ✅ Tạo từ SSM | `/smartedu/admin-email`, `/smartedu/admin-password` |
-| Nghiệm thu | ⏳ Đang chờ | 6 việc trong [mục 9](#-nhiệm-vụ-nghiệm-thu) |
+| Nghiệm thu | ✅ Đã nghiệm thu (N1–N6) | 30/11/2026; cả 6 việc đạt trên bản AWS. Ảnh/log gốc do nhóm lưu riêng ngoài repo; xem [mục 9](#-nhiệm-vụ-nghiệm-thu) |
 
 Bản deploy **không có dữ liệu mẫu**: danh sách người dùng, lớp, sách, phiếu mượn ban đầu đều rỗng cho đến khi Admin tạo.
 
@@ -259,6 +259,8 @@ Xem thêm: [docs/AWS_DEPLOY_GUIDE.md](docs/AWS_DEPLOY_GUIDE.md).
 Phần này giao cho các thành viên còn lại kiểm tra bản deploy thật. Mỗi việc ghi rõ **cách làm**, **điều kiện đạt** và **bằng chứng cần lưu**.
 
 **Người nhận:** TV1–TV5 (xem bảng phân công). **Báo cáo về:** nhóm trưởng/Cloud Architect. **Hạn:** theo lịch nhóm.
+
+**Kết quả ghi nhận 30/11/2026:** N1–N6 đều đạt trên bản AWS; bảng chi tiết (người thực hiện, bằng chứng tóm tắt) nằm trong báo cáo Nhóm 10 mục 4.6 và Phụ lục B. Ảnh chụp/log gốc do nhóm lưu trong thư mục nghiệm thu, không đính kèm repository.
 
 ### Nguyên tắc bắt buộc
 

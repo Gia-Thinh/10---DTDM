@@ -1,6 +1,6 @@
 # Tiến độ SmartEdu
 
-Cập nhật: 24/11/2026 — giờ Việt Nam.
+Cập nhật: 01/12/2026 — giờ Việt Nam. Bổ sung A14 (thành viên/N1–N6) và A15 (bỏ Phụ lục A, đánh số lại B/C).
 
 ## A01 — Chuẩn bị source/IaC/pipeline AWS trên branch riêng — 20/11/2026
 
@@ -130,6 +130,35 @@ Cập nhật: 24/11/2026 — giờ Việt Nam.
 - Kiểm tra đã chạy: script Python kiểm tra toàn bộ link tương đối trong README/LOCAL_SETUP/IMPLEMENTATION_STATUS/DEMO_GUIDE/AGENTS — không có link thiếu trong repo (3 link `../Readme/*` của AGENTS trỏ ra ngoài repo, có từ trước); số fence code trong README chẵn; `git diff --check` qua.
 - Chưa kiểm tra: render thực tế trên GitHub sau khi push và anchor của tiêu đề có emoji; nếu lệch, sửa link mục lục ở lần cập nhật sau.
 - Bước tiếp theo: push commit; giao TV1–TV5 chạy N1–N6; tổng hợp kết quả vào PROGRESS/TODO và cập nhật lại bảng trạng thái nghiệm thu trong README khi có bằng chứng.
+
+## A13 — Báo cáo Word cho đồ án — 27/11/2026
+
+- Yêu cầu: tạo file `.docx` báo cáo môn Điện toán đám mây với tiêu đề "Hệ thống quản lý thư viện thông minh cho Học sinh / Sinh viên", dùng lại trang bìa UTH từ mẫu `Bao_cao_Nhom_7_Mangmaytinhnangcao.docx`, bảng thành viên đổi thành Nhóm 10 với đúng 5 dòng, để trống họ tên và MSSV.
+- File đầu ra: `/Users/congphan/Downloads/Bao_cao_Nhom_10_He_thong_quan_ly_thu_vien_thong_minh.docx` (ngoài repo, không commit binary vào Git). Kế thừa lề trái 2,5 cm, các lề còn lại 2 cm, khổ Letter, Times New Roman, header/footer đổi sang "BÁO CÁO ĐIỆN TOÁN ĐÁM MÂY – NHÓM 10" và "Nhóm 10 – Khoa Công nghệ Thông tin | Trang ..."; giữ logo UTH có sẵn trong mẫu.
+- Cấu trúc: bìa, mục lục tự động (trường TOC cập nhật khi mở Word; không dùng `w:updateFields` vì gây treo Word), danh mục hình/bảng, 6 chương, tài liệu tham khảo, 3 phụ lục. Tổng 29 trang khi render thử, 5 hình tự vẽ, 16 bảng.
+- Nội dung bám source thực tế: nghiệp vụ và quy tắc backend, schema 12 bảng, API, React/Express/SQLite/Docker, CloudFormation + CodePipeline Source → Deploy + CodeDeploy `smartedu-ec2-v2` + SSM + Budgets, 13/13 test, bảng lỗi đã gặp và checklist N1–N6. Không ghi nhận kết quả AWS chưa có bằng chứng; báo cáo nêu rõ đây là bản deploy thử, chưa có seed trên AWS và đang dùng HTTP tạm.
+- Script sinh báo cáo và ảnh nằm trong thư mục tạm `/private/var/folders/3j/6dz9pm756p17jq8vbz96h_bh0000gn/T/` (`build_report.py`, `report_assets_src.py`), không đưa vào repo vì chỉ phục vụ lần tạo báo cáo này.
+- Kiểm tra đã chạy: mở lại bằng `python-docx` (230 paragraph, 16 bảng, 6 ảnh inline gồm logo UTH và 5 hình; bảng bìa 6 dòng, 5 dòng tên/MSSV trống); `zipfile.testzip()` qua; mở bằng Microsoft Word 16.55 và xuất PDF thành công 29 trang, xem lại bìa/mục lục/bảng/hình/phụ lục; không còn self-entry "MỤC LỤC" trong TOC.
+- Điểm còn lại: tên giảng viên trên bìa để dấu chấm vì chưa có thông tin; người dùng tự điền 5 thành viên và MSSV. Nếu Word không tự cập nhật mục lục, bấm F9 vào trường TOC. Không có file PDF bàn giao, PDF chỉ dùng để kiểm tra bố cục.
+
+## A14 — Điền thành viên và kết quả nghiệm thu N1–N6 vào báo cáo — 30/11/2026
+
+- Yêu cầu: cập nhật báo cáo Word với họ tên/MSSV thật của 5 thành viên, phân công N1–N6 và kết quả nghiệm thu đã hoàn tất; giữ nguyên bìa UTH, tiêu đề và bố cục 6 chương.
+- Đã điền bìa và Bảng C.1 theo thứ tự: Trần Phước Thành — `075205013292` (N1, N2); Nguyễn Vũ Huy — `036205011640` (N3, N6); Lương Hoàng Phúc — `077205000331` (N4, N5); Thái Phúc Gia Thịnh — `079205003490` (Cloud/DevOps); Nguyễn Hoàng Nam Anh — `033205013140` (Web/Frontend).
+- Cập nhật mục 4.3, 4.6, 5.1 và Phụ lục B: N1–N6 đều **Đạt**, có người thực hiện, thời điểm `30/11/2026` và bằng chứng tóm tắt. Thêm tiểu mục **Kết quả thực nghiệm** và Bảng 4.4 (mã, nội dung, người thực hiện, kết quả, bằng chứng); danh mục bảng biểu có thêm Bảng 4.4.
+- Giảng viên hướng dẫn vẫn để dấu chấm vì chưa có tên. Báo cáo ghi rõ ảnh chụp/log gốc do nhóm lưu ngoài repo; chưa có file ảnh/log N1–N6 nào được cung cấp để chèn trực tiếp.
+- Kiểm tra: `python-docx` đọc lại 273 paragraph, 17 bảng, 6 ảnh inline; `zipfile.testzip()` qua; Microsoft Word 16.55 mở và xuất PDF 30 trang; đã xem bìa, mục 4.6, Bảng 4.3/4.4, Phụ lục B/C. Mục lục hiển thị 4.6 = 22, chương 5 = 24, Phụ lục B = 29, Phụ lục C = 30, khớp trang PDF thực tế; bảng bìa không còn lỗi xuống dòng “STT”. Tiểu mục Heading 3 mới không được thêm vào TOC để giữ nguyên các entry cũ.
+- File bàn giao: `/Users/congphan/Downloads/Bao_cao_Nhom_10_He_thong_quan_ly_thu_vien_thong_minh.docx` (ngoài repo, không commit binary). PDF kiểm tra nằm trong thư mục tạm, không phải file bàn giao.
+- Bước tiếp theo: nếu nhóm cung cấp ảnh/log gốc, chèn thêm vào mục 4.6 hoặc Phụ lục A (checklist sau khi đánh số lại ở A15); điền tên giảng viên khi có thông tin.
+
+## A15 — Bỏ Phụ lục A và đánh số lại các phụ lục — 01/12/2026
+
+- Yêu cầu: xóa Phụ lục A “Hướng dẫn chạy local”; chỉnh mục lục và phần còn lại theo lựa chọn của người dùng là đổi B→A, C→B.
+- Đã xóa nguyên khối Phụ lục A gồm tiêu đề, 3 đoạn nội dung và đoạn ngắt trang trước phụ lục kế tiếp. Tiêu đề còn lại thành **PHỤ LỤC A. CHECKLIST NGHIỆM THU** và **PHỤ LỤC B. PHÂN CÔNG THÀNH VIÊN**; `Bảng C.1` thành `Bảng B.1` ở cả danh mục bảng và caption; mọi tham chiếu “Phụ lục B” trong mục 4.3/4.6/5.1 và ghi chú cuối báo cáo đổi thành “Phụ lục A”. Câu tổng quan bỏ cụm “lệnh chạy local”.
+- Mục lục: bỏ entry “PHỤ LỤC A. HƯỚNG DẪN CHẠY LOCAL”; giữ nguyên bookmark/PAGEREF của hai heading còn lại, chỉ đổi nhãn và cache số trang thành A = 28, B = 29. Các entry trước đó không đổi vì phụ lục nằm cuối tài liệu.
+- Kiểm tra: `python-docx` 267 paragraph, 17 bảng, 6 ảnh, `zipfile.testzip()` qua; không còn chuỗi “HƯỚNG DẪN CHẠY LOCAL”, “Bảng C.1”, “Phụ lục B”, “PHỤ LỤC C”. Microsoft Word 16.55 xuất PDF 29 trang (lần đầu báo AppleEvent -609, retry process mới qua); trích xuất text xác nhận mục lục trang 3, danh mục bảng trang 4, Phụ lục A trang 28, Phụ lục B trang 29. Không xem được ảnh render do môi trường không nhận image input.
+- File bàn giao đã thay: `/Users/congphan/Downloads/Bao_cao_Nhom_10_He_thong_quan_ly_thu_vien_thong_minh.docx`. Bản 30 trang trước đó vẫn có tại `/private/var/folders/3j/6dz9pm756p17jq8vbz96h_bh0000gn/T/report_members_final.docx`; PDF kiểm tra tại `report_no_apxA.pdf` cùng thư mục. Không commit binary.
+- Bước tiếp theo: A15 trong TODO vẫn mở — điền tên giảng viên và chèn ảnh/log N1–N6 nếu nhóm cung cấp.
 
 ## Chạy local trên macOS — 20/11/2026
 
@@ -301,5 +330,8 @@ Nghiệp vụ demo chính đã có. Các phần kiểm thử chưa bao phủ h�
 | 25/11/2026 | A10 | SSM xác nhận CodeDeploy agent chưa cài; thêm IAM policy cho agent, đổi userdata sang latestv2, ghi lệnh cài thủ công; static check qua |
 | 25/11/2026 | A11 | Update stack tạo instance mới, userdata cài agent thành công; Deploy xanh trên `smartedu-ec2-v2`; chờ người dùng verify health/login/persistence/budgets |
 | 26/11/2026 | A12 | Viết lại README theo bản deploy thực tế, thêm nhiệm vụ nghiệm thu N1–N6 cho TV1–TV5; đồng bộ AGENTS/IMPLEMENTATION_STATUS/LOCAL_SETUP/DEMO_GUIDE; kiểm tra link và YAML/diff qua |
+| 27/11/2026 | A13 | Tạo báo cáo Word 29 trang dùng lại bìa UTH, bảng Nhóm 10 với 5 thành viên để trống; 6 chương, 5 hình, 16 bảng, TOC tự động; mở lại bằng python-docx/Word và xuất PDF kiểm tra qua |
+| 30/11/2026 | A14 | Điền 5 thành viên/MSSV và phân công N1–N6; ghi kết quả Đạt, thêm Bảng 4.4 và tiểu mục Kết quả thực nghiệm; báo cáo 30 trang, 17 bảng, 6 ảnh; Word/PDF/python-docx/zip qua |
+| 01/12/2026 | A15 | Bỏ Phụ lục A, đổi B→A và C→B gồm TOC, heading, Bảng C.1→B.1 và mọi tham chiếu; báo cáo 29 trang, python-docx/zip/Word PDF qua |
 
 

@@ -1,6 +1,6 @@
 # Công việc SmartEdu
 
-Cập nhật: 26/11/2026 — bổ sung A05–A12. Đọc [AGENTS.md](AGENTS.md) và [PROGRESS.md](PROGRESS.md) trước khi tiếp tục.
+Cập nhật: 01/12/2026 — bổ sung A15 (bỏ Phụ lục A, đổi B→A/C→B). Đọc [AGENTS.md](AGENTS.md) và [PROGRESS.md](PROGRESS.md) trước khi tiếp tục.
 
 ## Chạy local trên macOS — 20/11/2026
 
@@ -105,7 +105,7 @@ Cập nhật: 26/11/2026 — bổ sung A05–A12. Đọc [AGENTS.md](AGENTS.md) 
 
 - [x] Pipeline Source → Deploy xanh; CodeDeploy `smartedu-ec2-v2` deploy thành công trên instance `i-03e2f7f1d8f50921c`.
 - [x] Branch `aws-deploy` đã push; local và origin cùng commit `35d123f`, working tree sạch.
-- [ ] Sáu việc nghiệm thu còn lại đã được chuyển thành N1–N6 trong README mục "Nhiệm vụ nghiệm thu" và giao cho TV1–TV5; theo dõi kết quả ở A12.
+- [x] Sáu việc nghiệm thu đã được chuyển thành N1–N6 trong README mục "Nhiệm vụ nghiệm thu" và giao cho TV1–TV5; kết quả đều đạt ghi ở A12/A14.
 
 ## A12 — Viết lại README và giao nghiệm thu — 26/11/2026
 
@@ -115,9 +115,9 @@ Cập nhật: 26/11/2026 — bổ sung A05–A12. Đọc [AGENTS.md](AGENTS.md) 
 - [x] Đồng bộ AGENTS, IMPLEMENTATION_STATUS, LOCAL_SETUP, DEMO_GUIDE với trạng thái đã deploy.
 - [x] Kiểm tra link tương đối, fence code, `git diff --check` qua.
 - [ ] Push commit README + tài liệu lên `aws-deploy`.
-- [ ] Chuyển nhiệm vụ N1–N6 cho TV1–TV5; nhận bằng chứng và cập nhật bảng kết quả.
-- [ ] Nếu N1–N6 đạt: cập nhật PROGRESS/TODO và bảng trạng thái trong README thành "đã nghiệm thu".
-- [ ] Nếu có việc không đạt: mở mục lỗi mới trong PROGRESS, sửa nguyên nhân gốc rồi cho chạy lại đúng việc đó.
+- [x] Chuyển nhiệm vụ N1–N6 cho TV1–TV5; nhận kết quả và ghi bảng tổng hợp. Ảnh/log gốc do nhóm lưu ngoài repo, báo cáo chỉ tóm tắt bằng chứng.
+- [x] N1–N6 đạt: cập nhật PROGRESS/TODO và bảng trạng thái trong README thành "đã nghiệm thu"; đồng bộ docs/IMPLEMENTATION_STATUS.md.
+- [x] Không phát sinh việc không đạt; không mở mục lỗi mới.
 
 ## Đồng bộ GitHub
 
@@ -193,3 +193,9 @@ N01–N04 ghi nhận việc tiếp tục và giới hạn sau bàn giao, không 
 - [x] D05 — Nút Xóa trong form chỉnh sửa người dùng/sách, xác nhận riêng, thông báo lỗi và đồng bộ danh sách/thống kê.
 - [x] D06 — Kiểm thử quyền/guard/lịch sử/persistence: 13/13 API test qua trên DB riêng; build/typecheck/lint qua; kiểm tra UI nút/xác nhận/Hủy, giữ nguyên dữ liệu demo và cập nhật tài liệu.
 
+## Báo cáo Word — 27/11–01/12/2026
+
+- [x] A13 — Tạo `/Users/congphan/Downloads/Bao_cao_Nhom_10_He_thong_quan_ly_thu_vien_thong_minh.docx` từ mẫu UTH: bìa Nhóm 10 với 5 dòng họ tên/MSSV trống, header/footer đổi sang Nhóm 10, 6 chương + tài liệu tham khảo + 3 phụ lục, 5 hình và 16 bảng. Đã kiểm tra bằng python-docx, zip test và xuất PDF qua Word (29 trang).
+- [x] A14 — Điền 5 thành viên/MSSV vào bìa và Bảng C.1 theo thứ tự Thành, Huy, Phúc, Thịnh, Nam Anh; ghi phân công N1–N6. Cập nhật 4.3/4.6/5.1/Phụ lục B, thêm Bảng 4.4 và danh mục bảng; cache số trang TOC (4.6 = 22, chương 5 = 24, Phụ lục B = 29, Phụ lục C = 30, khớp PDF). Bản cuối 30 trang, 17 bảng, 6 ảnh; python-docx/zip/Word PDF qua, đã xem bìa, 4.6, Bảng 4.3/4.4, Phụ lục B/C. Tiểu mục mới không thêm vào TOC để giữ entry cũ. File nằm ngoài repo, không commit binary.
+- [ ] A15 — Khi có tên giảng viên và ảnh/log gốc N1–N6 từ nhóm: điền vào bìa và chèn bằng chứng vào 4.6/Phụ lục A (checklist hiện tại) nếu cần.
+- [x] A16 — Bỏ Phụ lục A “Hướng dẫn chạy local”; đổi B→A, C→B ở heading, TOC, `Bảng C.1`→`Bảng B.1` (danh mục bảng + caption) và mọi tham chiếu “Phụ lục B”→“Phụ lục A”; bỏ cụm “lệnh chạy local” ở câu tổng quan. Cache TOC A=28, B=29. Báo cáo 29 trang, 17 bảng, 6 ảnh; python-docx/zip/Word PDF qua, không còn chuỗi cũ. File bàn giao ngoài repo, không commit binary.
