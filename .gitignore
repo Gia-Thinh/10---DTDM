@@ -5,3 +5,6 @@ dist/
 .test-data/
 artifacts/
 *.log
+.DS_Store
+*.docx
+~$*

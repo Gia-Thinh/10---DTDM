@@ -1,6 +1,6 @@
 # Trạng thái triển khai SmartEdu
 
-Ngày kiểm tra: 15/11/2026 (demo local); cập nhật 25–26/11/2026 cho phần AWS. Bản demo local đã có source, database và kiểm tra thực tế. Bản AWS đã **deploy thành công** bằng pipeline Source → Deploy trên một EC2 `t3.micro` (xem mục dưới).
+Ngày kiểm tra: 15/11/2026 (demo local); cập nhật 25–26/11/2026 cho phần AWS và 30/11/2026 cho kết quả nghiệm thu N1–N6. Bản demo local đã có source, database và kiểm tra thực tế. Bản AWS đã **deploy thành công** bằng pipeline Source → Deploy trên một EC2 `t3.micro` (xem mục dưới).
 
 ## Triển khai AWS — 25/11/2026
 
@@ -9,7 +9,7 @@ Ngày kiểm tra: 15/11/2026 (demo local); cập nhật 25–26/11/2026 cho ph�
 - Admin production tạo từ SSM `/smartedu/admin-email` và `/smartedu/admin-password`; **không chạy seed demo** trên AWS.
 - Đang chạy **HTTP** trên public DNS vì tài khoản chưa được CloudFront xác minh (`EnableCloudFront=false`).
 - Bằng chứng hiện có: pipeline và CodeDeploy báo xanh theo Console; userdata tạo instance mới cài được Docker + CodeDeploy agent 2.x.
-- **Chưa có bằng chứng do phiên này thực hiện** cho `/api/health`, đăng nhập Admin, persistence sau redeploy và Budgets vì môi trường agent không có AWS CLI/credentials. Các việc này nằm trong checklist nghiệm thu ở README mục "Nhiệm vụ nghiệm thu".
+- **Bằng chứng do phiên này thực hiện:** không có (môi trường agent không có AWS CLI/credentials). **Kết quả do nhóm báo cáo 30/11/2026:** N1–N6 đều đạt — health, đăng nhập Admin, lớp/sinh viên, điểm danh, thư viện và redeploy/Budgets. Ảnh chụp/log gốc do nhóm lưu trong thư mục nghiệm thu, không đính kèm repository; báo cáo Nhóm 10 ghi tóm tắt tại mục 4.6 và Phụ lục B. Checklist và điều kiện đạt vẫn nằm ở README mục "Nhiệm vụ nghiệm thu".
 
 Kiểm tra bổ sung 19/11/2026: database còn nguyên và integrity ok; ban đầu cả frontend/API đều chưa chạy. Đã khởi động lại, health HTTP 200, đăng nhập Admin và dashboard hiển thị dữ liệu; chạy lại 7/7 test API qua. Ảnh lỗi đăng nhập sau đó cho thấy email khác tài khoản seed, đã hướng dẫn thông tin đúng tại README. Thêm START_SMARTEDU.cmd; server hiện được giữ chạy để người dùng kiểm tra, thay cho trạng thái đã dừng của phiên bàn giao 15/11.
 
