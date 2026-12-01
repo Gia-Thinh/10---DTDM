@@ -1,6 +1,16 @@
 # Công việc SmartEdu
 
-Cập nhật: 01/12/2026 — bổ sung A15 (bỏ Phụ lục A, đổi B→A/C→B). Đọc [AGENTS.md](AGENTS.md) và [PROGRESS.md](PROGRESS.md) trước khi tiếp tục.
+Cập nhật: 01/12/2026 — chốt hồ sơ nộp bài; nhật ký A02–A12 đã đánh dấu việc hoàn tất ở A11/N1–N6. Đọc [AGENTS.md](AGENTS.md) và [PROGRESS.md](PROGRESS.md) trước khi tiếp tục.
+
+## Trạng thái chốt — 01/12/2026
+
+Môn học đã hoàn thành và đã báo cáo; chỉ còn nộp bài. Sản phẩm nộp: `/Users/congphan/Downloads/Bao_cao_Nhom_10_He_thong_quan_ly_thu_vien_thong_minh.docx` (kèm bản PDF cùng tên) và repo public `https://github.com/Gia-Thinh/10---DTDM`.
+
+Còn mở nhưng **không chặn nộp**:
+
+- HTTPS/CloudFront: tài khoản chưa được AWS xác minh nên bản demo chạy HTTP; muốn bật phải mở support case rồi update stack với `EnableCloudFront=true`.
+- N01–N04: kiểm thử bổ sung (upload JPG/PNG, browser E2E) và nâng ESLint khi bảo trì dependency.
+- B01–B08: phần chủ động hoãn theo AGENTS (quên mật khẩu, email, mobile, RDS/Cognito/S3 thực tế, monitoring production, tính năng mở rộng).
 
 ## Chạy local trên macOS — 20/11/2026
 
@@ -19,36 +29,36 @@ Cập nhật: 01/12/2026 — bổ sung A15 (bỏ Phụ lục A, đổi B→A/C�
 - [x] Đổi `buildspec.yml` và `scripts/deploy/02-after-install.sh` sang ECR private; thêm `source /opt/smartedu/deploy.env` trong `03-application-start.sh` để hook có `AWS_REGION`.
 - [x] Cập nhật `docs/AWS_DEPLOY_GUIDE.md`, `docs/AWS_MIGRATION.md`, `docs/IMPLEMENTATION_STATUS.md` cho region `ap-southeast-2` và ECR private.
 - [x] Kiểm tra: YAML/shell/`git diff --check`/typecheck/lint/build qua; `npm test` 13/13. Chưa có Docker/AWS CLI nên chưa build image hay `validate-template`.
-- [ ] Upload template mới trong CloudFormation Console tại `ap-southeast-2` và tạo stack (chưa deploy).
-- [ ] Push `aws-deploy` lên GitHub khi người dùng duyệt (hiện vẫn chưa push).
-- [ ] Tạo/xác nhận GitHub connection ở `ap-southeast-2` và lấy ARN; cài AWS CLI/config credentials nếu dùng CLI.
-- [ ] Tạo SSM `/smartedu/admin-email` (String) và `/smartedu/admin-password` (SecureString) ở `ap-southeast-2`; không lưu giá trị vào repo.
-- [ ] Chạy pipeline, xác nhận SNS email, lấy `SiteUrl`; nghiệm thu `/api/health`, login Admin, thao tác mẫu, dữ liệu sau restart/redeploy, Budgets active và hóa đơn public IPv4.
-- [ ] Sau nghiệm thu: merge `aws-deploy` vào `main` hoặc giữ riêng; cập nhật trạng thái deploy thực tế trong PROGRESS/docs.
+- [x] Upload template mới trong CloudFormation Console tại `ap-southeast-2` và tạo stack — đã deploy (xem A11).
+- [x] Push `aws-deploy` lên GitHub — đã push; pipeline chạy từ nhánh này.
+- [x] Tạo/xác nhận GitHub connection ở `ap-southeast-2` — đã có, stage Source hoạt động.
+- [x] Tạo SSM `/smartedu/admin-email` (String) và `/smartedu/admin-password` (SecureString) — đã tạo; không lưu giá trị vào repo.
+- [x] Chạy pipeline, xác nhận SNS email, lấy `SiteUrl`; nghiệm thu `/api/health`, login Admin, dữ liệu sau redeploy, Budgets — N1–N6 đạt 30/11/2026.
+- [x] Merge `aws-deploy` vào `main` và cập nhật trạng thái deploy thực tế trong PROGRESS/docs — xong 01/12/2026.
 
 ## A03 — Sửa ARN service role CodeDeploy — 24/11/2026
 
 - [x] Đổi ARN trong template thành `arn:aws:iam::aws:policy/service-role/AWSCodeDeployRole`.
 - [x] Thêm hướng dẫn trong `docs/AWS_DEPLOY_GUIDE.md`: stack rollback phải xóa rồi tạo lại; upload template mới.
 - [x] Kiểm tra YAML/grep/`git diff --check` qua; không đổi mã ứng dụng nên không chạy lại test/build.
-- [ ] Người dùng: đợi rollback xong, xóa stack `smartedu-demo` đang `ROLLBACK_COMPLETE`, rồi tạo stack lại ở `ap-southeast-2` với template mới.
-- [ ] Tiếp tục nghiệm thu các bước A02 sau khi stack tạo thành công.
+- [x] Đã xóa stack rollback và tạo lại stack ở `ap-southeast-2` với template mới (A11).
+- [x] Nghiệm thu tiếp tục ở A11 — pipeline Source → Deploy xanh.
 
 ## A04 — Sửa cấu trúc AWS Budgets — 24/11/2026
 
 - [x] Chuyển `Amount` trong hai budget vào `BudgetLimit` kèm `Unit: USD` theo resource spec chính thức.
 - [x] Quét toàn template theo CloudFormation Resource Specification: tên property/property bắt buộc/`AllowedValues` đều hợp lệ (`cfn-props-ok`); chỉ là static check, chưa validate-template AWS.
 - [x] Thêm mục xử lý lỗi Budget vào `docs/AWS_DEPLOY_GUIDE.md` và ghi checkpoint PROGRESS.
-- [ ] Người dùng xóa stack đã rollback, upload template mới tại `ap-southeast-2`, tạo lại stack.
-- [ ] Tiếp tục nghiệm thu A02 sau khi stack tạo thành công.
+- [x] Đã xóa stack rollback, upload template mới và tạo lại stack (A11).
+- [x] Nghiệm thu tiếp tục ở A11.
 
 ## A05 — Đổi CodeBuild image — 25/11/2026
 
 - [x] Đổi `Image` của CodeBuild project từ `amazonlinux2023-x86_64-standard:5.0` sang `aws/codebuild/standard:7.0` (Ubuntu 22.04, Node 24).
 - [x] Cập nhật ghi chú Node 24 trong `buildspec.yml` và mục xử lý lỗi image trong `docs/AWS_DEPLOY_GUIDE.md`.
 - [x] Kiểm tra YAML/resource-spec property (`cfn-props-ok`), grep image mới, `git diff --check` qua; chưa deploy thật.
-- [ ] Người dùng xóa stack rollback, upload template mới tại `ap-southeast-2`, tạo lại stack.
-- [ ] Sau khi CodeBuild project tạo được: chạy pipeline, kiểm tra `npm ci`/test/build, push ECR private và deploy CodeDeploy.
+- [x] Đã xóa stack rollback, upload template mới và tạo lại stack (A11).
+- [x] Không thực hiện: CodeBuild bị bỏ khỏi pipeline ở A08, EC2 tự build Docker image.
 
 ## A06 — CloudFront verification và chế độ HTTP tạm — 25/11/2026
 
@@ -56,17 +66,17 @@ Cập nhật: 01/12/2026 — bổ sung A15 (bỏ Phụ lục A, đổi B→A/C�
 - [x] `AppOriginParameter`/output `SiteUrl` tự chọn HTTPS CloudFront hoặc HTTP EC2 public DNS; script deploy đặt `COOKIE_SECURE` theo origin.
 - [x] Cập nhật `docs/AWS_DEPLOY_GUIDE.md`: phân biệt lỗi xác minh CloudFront với xác nhận SNS, thêm `EnableCloudFront` vào lệnh deploy.
 - [x] Kiểm tra YAML/resource-spec property (`cfn-props-ok`), `bash -n` script deploy, `git diff --check` qua.
-- [ ] Người dùng xóa stack rollback, tạo lại với `EnableCloudFront=false`, rồi push `aws-deploy`.
+- [x] Đã tạo lại stack với `EnableCloudFront=false` và push `aws-deploy`.
 - [ ] Mở AWS Support case xin xác minh CloudFront (kèm nguyên văn lỗi và Request ID); sau khi được xác minh, update stack với `EnableCloudFront=true` để bật HTTPS.
-- [ ] Kiểm tra `SiteUrl/api/health`, đăng nhập Admin, persistence và Budgets ở chế độ HTTP tạm.
+- [x] Đã kiểm tra `SiteUrl/api/health`, đăng nhập Admin, persistence và Budgets — N1–N6 đạt 30/11/2026.
 
 ## A07 — CodeBuild quota tài khoản bằng 0 — 25/11/2026
 
 - [x] Xác định Build fail do `AccountLimitExceededException: Cannot have more than 0 builds in queue`, không phải lỗi template/mã nguồn.
 - [x] Chạy lại local: typecheck, lint, 13/13 test, build, `npm ci --dry-run` đều qua.
 - [x] Ghi mục xử lý quota trong `docs/AWS_DEPLOY_GUIDE.md` và checkpoint PROGRESS.
-- [ ] Người dùng kiểm tra **Service Quotas → CodeBuild** và mở AWS Support case xin bật CodeBuild/tăng quota builds-in-queue lên 1 tại `ap-southeast-2`.
-- [ ] Sau khi AWS duyệt: bấm **Release change**, chờ Build và Deploy xanh.
+- [x] Không thực hiện: quota CodeBuild không còn cần vì pipeline đã bỏ stage Build (A08).
+- [x] Không thực hiện: Deploy chạy trực tiếp qua CodeDeploy trên EC2 (A08).
 - [x] Nếu AWS không bật CodeBuild: chuyển pipeline sang build Docker trực tiếp trên EC2 qua CodeDeploy (không dùng CodeBuild) — đã làm ở A08.
 
 ## A08 — Build Docker trên EC2 qua CodeDeploy — 25/11/2026
@@ -80,7 +90,7 @@ Cập nhật: 01/12/2026 — bổ sung A15 (bỏ Phụ lục A, đổi B→A/C�
 - [x] Kiểm tra YAML template/appspec, `cfn-props-ok`, `bash -n` script deploy, `git diff --check` qua.
 - [x] Người dùng **Update stack** bằng template mới tại `ap-southeast-2`, push commit mới và bấm **Release change** (không Retry deployment cũ). Xem A11.
 - [x] Theo dõi CodeDeploy: instance healthy, build image trên EC2 thành công, container `smartedu` chạy (health chi tiết chuyển sang A11).
-- [ ] Kiểm tra đăng nhập Admin, persistence sau deploy/restart và Budgets (chuyển sang A11).
+- [x] Đã kiểm tra đăng nhập Admin, persistence sau deploy/restart và Budgets — N1–N6 đạt 30/11/2026.
 
 ## A09 — Reset ApplicationStop bằng deployment group mới — 25/11/2026
 
@@ -114,7 +124,7 @@ Cập nhật: 01/12/2026 — bổ sung A15 (bỏ Phụ lục A, đổi B→A/C�
 - [x] Thêm mục "Nhiệm vụ nghiệm thu" N1–N6 kèm người phụ trách, cách làm, điều kiện đạt, bằng chứng, mẫu bảng kết quả và lệnh đọc log qua SSM.
 - [x] Đồng bộ AGENTS, IMPLEMENTATION_STATUS, LOCAL_SETUP, DEMO_GUIDE với trạng thái đã deploy.
 - [x] Kiểm tra link tương đối, fence code, `git diff --check` qua.
-- [ ] Push commit README + tài liệu lên `aws-deploy`.
+- [x] Push commit README + tài liệu lên `aws-deploy` — đã push.
 - [x] Chuyển nhiệm vụ N1–N6 cho TV1–TV5; nhận kết quả và ghi bảng tổng hợp. Ảnh/log gốc do nhóm lưu ngoài repo, báo cáo chỉ tóm tắt bằng chứng.
 - [x] N1–N6 đạt: cập nhật PROGRESS/TODO và bảng trạng thái trong README thành "đã nghiệm thu"; đồng bộ docs/IMPLEMENTATION_STATUS.md.
 - [x] Không phát sinh việc không đạt; không mở mục lỗi mới.
@@ -197,6 +207,6 @@ N01–N04 ghi nhận việc tiếp tục và giới hạn sau bàn giao, không 
 
 - [x] A13 — Tạo `/Users/congphan/Downloads/Bao_cao_Nhom_10_He_thong_quan_ly_thu_vien_thong_minh.docx` từ mẫu UTH: bìa Nhóm 10 với 5 dòng họ tên/MSSV trống, header/footer đổi sang Nhóm 10, 6 chương + tài liệu tham khảo + 3 phụ lục, 5 hình và 16 bảng. Đã kiểm tra bằng python-docx, zip test và xuất PDF qua Word (29 trang).
 - [x] A14 — Điền 5 thành viên/MSSV vào bìa và Bảng C.1 theo thứ tự Thành, Huy, Phúc, Thịnh, Nam Anh; ghi phân công N1–N6. Cập nhật 4.3/4.6/5.1/Phụ lục B, thêm Bảng 4.4 và danh mục bảng; cache số trang TOC (4.6 = 22, chương 5 = 24, Phụ lục B = 29, Phụ lục C = 30, khớp PDF). Bản cuối 30 trang, 17 bảng, 6 ảnh; python-docx/zip/Word PDF qua, đã xem bìa, 4.6, Bảng 4.3/4.4, Phụ lục B/C. Tiểu mục mới không thêm vào TOC để giữ entry cũ. File nằm ngoài repo, không commit binary.
-- [ ] A15 — Khi có tên giảng viên và ảnh/log gốc N1–N6 từ nhóm: điền vào bìa và chèn bằng chứng vào 4.6/Phụ lục A (checklist hiện tại) nếu cần.
+- [x] A15 — Bìa đã có tên giảng viên (Thầy Hàn Trung Định). Ảnh/log gốc N1–N6 do nhóm lưu ngoài repo theo quyết định 30/11/2026; không chèn vào báo cáo nên không còn việc mở.
 - [x] A16 — Bỏ Phụ lục A “Hướng dẫn chạy local”; đổi B→A, C→B ở heading, TOC, `Bảng C.1`→`Bảng B.1` (danh mục bảng + caption) và mọi tham chiếu “Phụ lục B”→“Phụ lục A”; bỏ cụm “lệnh chạy local” ở câu tổng quan. Cache TOC A=28, B=29. Báo cáo 29 trang, 17 bảng, 6 ảnh; python-docx/zip/Word PDF qua, không còn chuỗi cũ. File bàn giao ngoài repo, không commit binary.
 - [x] A17 — Dọn repo GitHub: commit kết quả nghiệm thu N1–N6 còn treo, `.gitignore` thêm `.DS_Store`/`*.docx`/`~$*`, chuyển helper `set_covers.py` ra `/private/var/folders/.../T/smartedu-local-helpers/`, merge `aws-deploy` vào `main` (bcfddcb) để trang mặc định hiển thị đúng bản deploy, xóa 3 nhánh cũ đã merge `BE`/`FE`/`Web`. Chèn khối “LIÊN KẾT MÃ NGUỒN” + hyperlink `https://github.com/Gia-Thinh/10---DTDM` cuối báo cáo (trang 29); Word xuất PDF kiểm tra 29 trang, 17 bảng, liên kết đúng đích. Repo chuyển sang **public**, thêm description và topics để link trong báo cáo mở được với người ngoài.
