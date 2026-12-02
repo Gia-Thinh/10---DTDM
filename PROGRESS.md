@@ -335,5 +335,6 @@ Nghiệp vụ demo chính đã có. Các phần kiểm thử chưa bao phủ h�
 | 01/12/2026 | A15 | Bỏ Phụ lục A, đổi B→A và C→B gồm TOC, heading, Bảng C.1→B.1 và mọi tham chiếu; báo cáo 29 trang, python-docx/zip/Word PDF qua |
 | 01/12/2026 | A17 | Dọn GitHub: commit kết quả nghiệm thu, thêm `.DS_Store`/`*.docx`/`~$*` vào `.gitignore`, đưa `set_covers.py` ra ngoài repo, đồng bộ `main` = `aws-deploy` và xóa nhánh cũ `BE`/`FE`/`Web`; chèn liên kết repo vào cuối báo cáo (trang 29), PDF 29 trang qua; repo chuyển public kèm description/topics để link mở được |
 | 01/12/2026 | A18 | Chốt hồ sơ nộp bài: đánh dấu hoàn tất các mục nhật ký A02–A12 đã xử lý ở A11/N1–N6, đóng A15 (tên GV đã có, ảnh/log giữ ngoài repo), ghi khối “Trạng thái chốt” trong TODO; xuất PDF cuối cùng cạnh file `.docx`; còn mở không chặn nộp: CloudFront HTTPS, N01–N04, B01–B08 |
+| 02/12/2026 | A19 | Thay Hình 3.1 “Kiến trúc triển khai trên AWS” bằng sơ đồ mới (PNG 3200×2000, giữ nguyên chiều cao 3,72 in nên bố cục không đổi); caption và Danh mục hình giữ nguyên; báo cáo vẫn 29 trang, 17 bảng, 6 ảnh; Word xuất PDF kiểm tra trang 15 qua |
 
 
